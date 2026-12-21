@@ -5,23 +5,20 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Modules\{{ moduleNamespace }}\Data\{{ storeDataClass }};
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+#[Fillable([
+    'name',
+])]
+#[Table(name: '{{ tableName }}')]
 final class {{ modelClass }} extends Model
 {
     /** @use HasFactory<Factory<self>> */
     use HasFactory;
-
-    protected $table = '{{ tableName }}';
-
-    /**
-     * @var list<string>
-     */
-    protected $fillable = [
-        'name',
-    ];
 
     public static function createFromData({{ storeDataClass }} ${{ storeDataVariable }}): self
     {

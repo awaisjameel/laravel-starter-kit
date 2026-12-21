@@ -103,6 +103,7 @@ Read before changing application bootstrapping, modules, module discovery, owner
 ## Requests, Controllers, And Handlers
 
 - Console commands use Laravel's typed `input()->string(...)->toString()` and `input()->boolean(...)` readers for signature-defined strings and flags.
+- Models, console commands, requests, resources, and jobs declare their framework configuration with Laravel 13 class attributes (`#[Table]`, `#[Fillable]`, `#[Hidden]`, `#[Unguarded]`, `#[Signature]`, `#[Description]`, and their siblings) instead of the equivalent properties. Rector's composer-based Laravel set enforces this, and the published and module-generation stubs emit the attribute form.
 - Prefer extending `DataFormRequest` for validated form payloads.
 - Prefer extending `DataQueryRequest` for query payloads so trimming, defaults, pagination, and enum casting stay centralized.
 - `toDto()` comes from `DataRequest`; do not hand-roll ad hoc array extraction when DTO hydration fits.

@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-use Rector\Caching\ValueObject\Storage\FileCacheStorage;
 use Rector\Config\RectorConfig;
+use RectorLaravel\Rector\ArrayDimFetch\EnvVariableToEnvHelperRector;
+use RectorLaravel\Rector\ArrayDimFetch\ServerVariableToRequestFacadeRector;
 
 return RectorConfig::configure()
     ->withPaths([
@@ -22,13 +23,17 @@ return RectorConfig::configure()
     ->withComposerBased(
         phpunit: true,
         laravel: true,
+        pest: true,
     )
     ->withCache(
         cacheDirectory: __DIR__.'/storage/framework/cache/rector',
-        cacheClass: FileCacheStorage::class,
     )
     ->withSkip([
         __DIR__.'/config/database.php',
+        // Module discovery runs from bootstrap/app.php before the container,
+        // facades, or a request exist, so it must read the raw environment.
+        EnvVariableToEnvHelperRector::class => [__DIR__.'/app/Modules/Shared/Support/ModuleRegistry.php'],
+        ServerVariableToRequestFacadeRector::class => [__DIR__.'/app/Modules/Shared/Support/ModuleRegistry.php'],
     ])
     ->withPreparedSets(
         deadCode: true,
@@ -37,10 +42,11 @@ return RectorConfig::configure()
         typeDeclarations: true,
         typeDeclarationDocblocks: true,
         privatization: true,
-        naming: true,
-        instanceOf: true,
-        earlyReturn: true,
         phpunitCodeQuality: true,
         phpunitNarrowAsserts: true,
+        laravelCodeQuality: true,
+        laravelCollection: true,
+        laravelTypeDeclarations: true,
+        laravelTesting: true,
     )
     ->withPhpSets();

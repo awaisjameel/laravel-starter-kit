@@ -31,7 +31,7 @@ test('creating a user dispatches realtime events and notifications', function ()
         ])
         ->assertRedirect('/app/admin/users');
 
-    Event::assertDispatched(UsersListChanged::class, static function (UsersListChanged $usersListChanged) use ($admin): true {
+    Event::assertDispatched(static function (UsersListChanged $usersListChanged) use ($admin): true {
         expect($usersListChanged->broadcastAs())->toBe('users.list.changed')
             ->and((string) ($usersListChanged->broadcastOn()[0] ?? ''))->toBe('private-'.UsersRealtimeChannel::Index->value)
             ->and($usersListChanged->broadcastWith())->toMatchArray([
@@ -42,7 +42,7 @@ test('creating a user dispatches realtime events and notifications', function ()
         return true;
     });
 
-    Event::assertDispatched(UserChanged::class, static function (UserChanged $userChanged): true {
+    Event::assertDispatched(static function (UserChanged $userChanged): true {
         $payload = $userChanged->broadcastWith();
 
         expect($userChanged->broadcastAs())->toBe('users.user.changed')
@@ -70,12 +70,12 @@ test('updating a user dispatches realtime events', function (): void {
         ])
         ->assertRedirect('/app/admin/users');
 
-    Event::assertDispatched(UsersListChanged::class, static function (UsersListChanged $usersListChanged): true {
+    Event::assertDispatched(static function (UsersListChanged $usersListChanged): true {
         expect($usersListChanged->broadcastWith())->toMatchArray(['action' => 'update']);
 
         return true;
     });
-    Event::assertDispatched(UserChanged::class, static function (UserChanged $userChanged): true {
+    Event::assertDispatched(static function (UserChanged $userChanged): true {
         expect($userChanged->broadcastWith())->toMatchArray(['action' => 'update']);
 
         return true;
@@ -92,12 +92,12 @@ test('deleting a user dispatches realtime events', function (): void {
         ->delete('/app/admin/users/'.$target->id)
         ->assertRedirect('/app/admin/users');
 
-    Event::assertDispatched(UsersListChanged::class, static function (UsersListChanged $usersListChanged): true {
+    Event::assertDispatched(static function (UsersListChanged $usersListChanged): true {
         expect($usersListChanged->broadcastWith())->toMatchArray(['action' => 'delete']);
 
         return true;
     });
-    Event::assertDispatched(UserChanged::class, static function (UserChanged $userChanged): true {
+    Event::assertDispatched(static function (UserChanged $userChanged): true {
         expect($userChanged->broadcastWith())->toMatchArray(['action' => 'delete', 'user' => null]);
 
         return true;

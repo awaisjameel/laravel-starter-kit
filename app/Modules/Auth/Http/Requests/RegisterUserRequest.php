@@ -15,11 +15,6 @@ use Illuminate\Validation\Rules\Password;
  */
 final class RegisterUserRequest extends DataFormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */

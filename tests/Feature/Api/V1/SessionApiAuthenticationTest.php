@@ -24,7 +24,7 @@ beforeEach(function (): void {
 
     // A fresh request must authenticate from the persisted cookie, not a test guard.
     Auth::forgetGuards();
-    app('session')->forgetDrivers();
+    resolve('session')->forgetDrivers();
     app()->forgetInstance('session.store');
     app()->instance('env', 'local');
 

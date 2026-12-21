@@ -19,7 +19,7 @@ test('create dispatches management event with context metadata', function (): vo
     Event::fake([UserManagementEvent::class]);
 
     $actor = User::factory()->create(['role' => UserRole::Admin]);
-    $userCommandResult = app(UserCommandHandler::class)->create(
+    $userCommandResult = resolve(UserCommandHandler::class)->create(
         new CreateUserData(
             name: 'Created User',
             email: 'created-handler@example.com',
@@ -29,7 +29,7 @@ test('create dispatches management event with context metadata', function (): vo
         $this->userActionContext($actor),
     );
 
-    Event::assertDispatched(UserManagementEvent::class, static fn (UserManagementEvent $userManagementEvent): bool => $userManagementEvent->context->action === 'create'
+    Event::assertDispatched(static fn (UserManagementEvent $userManagementEvent): bool => $userManagementEvent->context->action === 'create'
         && $userManagementEvent->context->actor->is($actor)
         && $userManagementEvent->context->target?->is($userCommandResult->user) === true
         && $userManagementEvent->context->ipAddress() === '127.0.0.1'
@@ -47,7 +47,7 @@ test('update dispatches management event with audited changes', function (): voi
         'role' => UserRole::User,
     ]);
 
-    app(UserCommandHandler::class)->update(
+    resolve(UserCommandHandler::class)->update(
         $target,
         new UpdateUserData(
             name: 'After Name',
@@ -58,7 +58,7 @@ test('update dispatches management event with audited changes', function (): voi
         $this->userActionContext($actor),
     );
 
-    Event::assertDispatched(UserManagementEvent::class, static function (UserManagementEvent $userManagementEvent) use ($actor, $target): bool {
+    Event::assertDispatched(static function (UserManagementEvent $userManagementEvent) use ($actor, $target): bool {
         expect($userManagementEvent->context->changes)->toBe([
             'name' => ['before' => 'Before Name', 'after' => 'After Name'],
             'email' => ['before' => 'before@example.com', 'after' => 'after@example.com'],
@@ -77,9 +77,9 @@ test('delete dispatches management event after removing user', function (): void
     $actor = User::factory()->create(['role' => UserRole::Admin]);
     $target = User::factory()->create(['role' => UserRole::User]);
 
-    app(UserCommandHandler::class)->delete($target, $this->userActionContext($actor));
+    resolve(UserCommandHandler::class)->delete($target, $this->userActionContext($actor));
 
-    Event::assertDispatched(UserManagementEvent::class, static fn (UserManagementEvent $userManagementEvent): bool => $userManagementEvent->context->action === 'delete'
+    Event::assertDispatched(static fn (UserManagementEvent $userManagementEvent): bool => $userManagementEvent->context->action === 'delete'
         && $userManagementEvent->context->actor->is($actor)
         && $userManagementEvent->context->target?->id === $target->id
         && $userManagementEvent->context->socketId() === '1234.5678'
@@ -97,7 +97,7 @@ test('failed deletion does not announce a successful mutation', function (): voi
         throw new RuntimeException('Deletion failed');
     });
 
-    expect(fn () => app(UserCommandHandler::class)->delete($target, $this->userActionContext($actor)))
+    expect(fn () => resolve(UserCommandHandler::class)->delete($target, $this->userActionContext($actor)))
         ->toThrow(RuntimeException::class, 'Deletion failed');
 
     Event::assertNotDispatched(UserManagementEvent::class);
@@ -109,7 +109,7 @@ test('rolled back mutations do not dispatch side effects', function (): void {
     $actor = User::factory()->create(['role' => UserRole::Admin]);
 
     DB::beginTransaction();
-    app(UserCommandHandler::class)->create(
+    resolve(UserCommandHandler::class)->create(
         new CreateUserData('Rolled Back', 'rollback@example.com', UserRole::User, 'Password123!@#'),
         $this->userActionContext($actor),
     );
@@ -124,7 +124,7 @@ test('cancelled persistence never dispatches a successful mutation', function (U
     Event::fake([UserManagementEvent::class]);
     $actor = User::factory()->create(['role' => UserRole::Admin]);
     $target = User::factory()->create(['name' => 'Unchanged']);
-    $userCommandHandler = app(UserCommandHandler::class);
+    $userCommandHandler = resolve(UserCommandHandler::class);
     $context = $this->userActionContext($actor);
 
     User::saving(static fn (): bool => false);
@@ -145,7 +145,7 @@ test('deferred events retain each mutation snapshot until commit', function (): 
     Event::fake([UserManagementEvent::class]);
     $actor = User::factory()->create(['role' => UserRole::Admin]);
     $target = User::factory()->create(['name' => 'Original']);
-    $userCommandHandler = app(UserCommandHandler::class);
+    $userCommandHandler = resolve(UserCommandHandler::class);
 
     DB::transaction(function () use ($userCommandHandler, $actor, $target): void {
         $userCommandHandler->update($target, new UpdateUserData('First', $target->email, $target->role), $this->userActionContext($actor));
@@ -157,13 +157,13 @@ test('deferred events retain each mutation snapshot until commit', function (): 
     });
 
     Event::assertDispatchedTimes(UserManagementEvent::class, 3);
-    Event::assertDispatched(UserManagementEvent::class, static fn (UserManagementEvent $userManagementEvent): bool => $userManagementEvent->context->action === 'update'
+    Event::assertDispatched(static fn (UserManagementEvent $userManagementEvent): bool => $userManagementEvent->context->action === 'update'
         && $userManagementEvent->context->target?->name === 'First'
         && $userManagementEvent->context->target->exists
         && $userManagementEvent->context->actor->name !== 'Changed after dispatch');
-    Event::assertDispatched(UserManagementEvent::class, static fn (UserManagementEvent $userManagementEvent): bool => $userManagementEvent->context->action === 'update'
+    Event::assertDispatched(static fn (UserManagementEvent $userManagementEvent): bool => $userManagementEvent->context->action === 'update'
         && $userManagementEvent->context->target?->name === 'Second'
         && $userManagementEvent->context->target->exists);
-    Event::assertDispatched(UserManagementEvent::class, static fn (UserManagementEvent $userManagementEvent): bool => $userManagementEvent->context->action === 'delete'
+    Event::assertDispatched(static fn (UserManagementEvent $userManagementEvent): bool => $userManagementEvent->context->action === 'delete'
         && $userManagementEvent->context->target?->exists === false);
 });

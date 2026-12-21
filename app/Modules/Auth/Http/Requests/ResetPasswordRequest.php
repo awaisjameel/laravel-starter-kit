@@ -15,11 +15,6 @@ use Override;
  */
 final class ResetPasswordRequest extends DataFormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */

@@ -12,7 +12,7 @@ test('wayfinder writes portable actions routes and form helpers', function (): v
 
     expect(Artisan::call('wayfinder:generate', ['--path' => $path, '--with-form' => true]))->toBe(0);
 
-    $filesystem = app(Filesystem::class);
+    $filesystem = resolve(Filesystem::class);
 
     foreach ($filesystem->allFiles($path) as $file) {
         expect($file->getContents())->not->toContain("\r");
@@ -40,7 +40,7 @@ test('wayfinder supports query routes in action route and form helpers', functio
 
     expect(Artisan::call('wayfinder:generate', ['--path' => $path, '--with-form' => true]))->toBe(0);
 
-    $filesystem = app(Filesystem::class);
+    $filesystem = resolve(Filesystem::class);
 
     foreach ([
         $path.'/actions/App/Modules/Users/Http/Controllers/UserController.ts',

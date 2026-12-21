@@ -6,7 +6,7 @@ use Spatie\TypeScriptTransformer\TypeScriptTransformer;
 use Spatie\TypeScriptTransformer\TypeScriptTransformerConfig;
 
 test('the configured generator preserves nullable response properties', function (): void {
-    $typeScriptTransformer = TypeScriptTransformer::create(app(TypeScriptTransformerConfig::class));
+    $typeScriptTransformer = TypeScriptTransformer::create(resolve(TypeScriptTransformerConfig::class));
     [$types] = $typeScriptTransformer->resolveState();
     $files = $typeScriptTransformer->resolveFilesAction->execute($types);
 

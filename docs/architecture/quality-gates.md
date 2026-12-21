@@ -21,6 +21,7 @@ Read before changing Composer or npm scripts, tool configuration (Rector, Pint, 
     - `composer format` / `composer format:check`
     - `composer analyse`
 - Rector runs before Pint so AST rewrites always receive the final canonical formatting pass.
+- `rector.php` combines the PHP version sets, the composer-based PHPUnit, Laravel, and Pest sets, and the dead code, code quality, coding style, type declaration, privatization, PHPUnit, and Laravel code quality, collection, type declaration, and testing prepared sets. `ModuleRegistry` skips the superglobal-to-facade rules because module discovery runs from `bootstrap/app.php` before the container exists. Keep module-generation stubs in the form these sets produce so generated code passes `composer qa:check` without rewrites.
 - `npm run cleanup` currently runs:
     - `npm run format`
     - `npm run lint`

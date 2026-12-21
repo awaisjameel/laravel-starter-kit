@@ -11,11 +11,6 @@ use Override;
 /** @extends DataQueryRequest<PaginationQueryData> */
 final class PaginationQueryRequest extends DataQueryRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /** @return array<string, list<ValidationRule|string>> */
     public function rules(): array
     {

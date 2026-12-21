@@ -1,6 +1,6 @@
 --- a/src/GenerateCommand.php
 +++ b/src/GenerateCommand.php
-@@ -139,14 +139,14 @@
+@@ -179,14 +179,14 @@
          foreach ($this->content as $path => $content) {
              $this->files->ensureDirectoryExists(dirname($path));
 
@@ -11,15 +11,14 @@
                  $importLines = collect($this->imports[$path])
                      ->map(fn ($imports, $key) => 'import { '.implode(', ', array_unique($imports))." } from '{$key}'")
 -                    ->implode(PHP_EOL);
--
--                $body = $importLines.PHP_EOL.$body;
 +                    ->implode("\n");
-+
+
+-                $body = $importLines.PHP_EOL.$body;
 +                $body = $importLines."\n".$body;
              }
 
              $this->writeContentIfChanged($path, $body);
-@@ -162,6 +162,8 @@
+@@ -202,6 +202,8 @@
 
      private function writeContentIfChanged(string $path, string $content): void
      {
@@ -28,7 +27,7 @@
          $this->files->ensureDirectoryExists(dirname($path));
 
          if (! $this->files->exists($path) || $this->files->get($path) !== $content) {
-@@ -230,7 +232,7 @@
+@@ -270,7 +272,7 @@
              $methodProps .= $exportedMethods->unique()->implode(', ');
              $methodProps .= ' }';
          } else {
@@ -37,16 +36,12 @@
          }
 
          $this->appendContent($path, <<<JAVASCRIPT
-@@ -391,16 +393,16 @@
-         });
+@@ -448,13 +450,13 @@
+             // A childless "index" is a leaf written into this same file, so it needs no import.
+             : $childKeys->filter(fn ($_, $key) => $key !== 'index' || $keysWithGrandkids->has($key));
 
-         if (! ($this->content[$indexPath] ?? false)) {
--            $imports = $childKeys->filter(fn ($_, $key) => $key !== 'index')->map(fn ($alias, $key) => "import {$alias['safe']} from './{$key}'")->implode(PHP_EOL);
-+            $imports = $childKeys->filter(fn ($_, $key) => $key !== 'index')->map(fn ($alias, $key) => "import {$alias['safe']} from './{$key}'")->implode("\n");
-         } else {
--            $imports = $childKeys->only($keysWithGrandkids->keys())->map(fn ($alias, $key) => "import {$alias['safe']} from './{$key}'")->implode(PHP_EOL);
-+            $imports = $childKeys->only($keysWithGrandkids->keys())->map(fn ($alias, $key) => "import {$alias['safe']} from './{$key}'")->implode("\n");
-         }
+-        $imports = $importable->map(fn ($alias, $key) => "import {$alias['safe']} from '{$importPath($key)}'")->implode(PHP_EOL);
++        $imports = $importable->map(fn ($alias, $key) => "import {$alias['safe']} from '{$importPath($key)}'")->implode("\n");
 
          if ($imports) {
              $this->prependContent($indexPath, $imports);

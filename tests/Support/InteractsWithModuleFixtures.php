@@ -32,7 +32,7 @@ trait InteractsWithModuleFixtures
 
     protected function createModuleFile(string $basePath, string $modulePath, string $relativePath): void
     {
-        $filesystem = app(Filesystem::class);
+        $filesystem = resolve(Filesystem::class);
         $path = $basePath.'/app/Modules/'.str_replace('\\', '/', $modulePath).'/'.$relativePath;
 
         $this->ensureDirectory(dirname($path));

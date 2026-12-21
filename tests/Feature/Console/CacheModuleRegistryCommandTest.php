@@ -14,7 +14,7 @@ test('command writes cached module manifest', function (): void {
     $this->createModuleDirectory($basePath, 'Users', 'Listeners');
     $this->createModuleFile($basePath, 'Users', 'Providers/ModuleServiceProvider.php');
 
-    $exitCode = app(Kernel::class)->call('modules:cache', [
+    $exitCode = resolve(Kernel::class)->call('modules:cache', [
         '--base-path' => $basePath,
     ]);
 

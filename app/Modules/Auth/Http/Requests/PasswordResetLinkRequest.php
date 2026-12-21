@@ -13,11 +13,6 @@ use Illuminate\Contracts\Validation\ValidationRule;
  */
 final class PasswordResetLinkRequest extends DataFormRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */

@@ -51,7 +51,7 @@ test('unresolved template tokens fail before scaffolding writes files', function
     $basePath = $this->createTemporaryModuleGenerationBasePath();
     $stub = $basePath.'/missing.stub';
     file_put_contents($stub, '{{ supplied }} {{ missing }}');
-    expect(fn () => app(TemplateRenderer::class)->render($stub, ['supplied' => 'value']))
+    expect(fn () => resolve(TemplateRenderer::class)->render($stub, ['supplied' => 'value']))
         ->toThrow(RuntimeException::class, 'Missing template token "missing"');
 });
 

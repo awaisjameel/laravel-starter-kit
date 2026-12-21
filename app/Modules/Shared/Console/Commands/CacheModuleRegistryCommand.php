@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace App\Modules\Shared\Console\Commands;
 
 use App\Modules\Shared\Support\ModuleRegistry;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
 
+#[Description('Cache the module discovery manifest.')]
+#[Signature('modules:cache
+        {--base-path= : Override base path (testing only)}')]
 final class CacheModuleRegistryCommand extends Command
 {
-    protected $signature = 'modules:cache
-        {--base-path= : Override base path (testing only)}';
-
-    protected $description = 'Cache the module discovery manifest.';
-
     public function __construct(
         private readonly Filesystem $filesystem,
     ) {

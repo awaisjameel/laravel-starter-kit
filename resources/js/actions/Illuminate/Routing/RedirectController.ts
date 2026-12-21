@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../wayfinder'
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings'
 */
 const RedirectController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ RedirectController.definition = {
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings'
 */
 RedirectController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ RedirectController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings'
 */
 RedirectController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ RedirectController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> =
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings'
 */
 RedirectController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ RedirectController.head = (options?: RouteQueryOptions): RouteDefinition<'head'>
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings'
 */
 RedirectController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -55,7 +55,7 @@ RedirectController.post = (options?: RouteQueryOptions): RouteDefinition<'post'>
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings'
 */
 RedirectController.put = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -65,7 +65,7 @@ RedirectController.put = (options?: RouteQueryOptions): RouteDefinition<'put'> =
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings'
 */
 RedirectController.patch = (options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -75,7 +75,7 @@ RedirectController.patch = (options?: RouteQueryOptions): RouteDefinition<'patch
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings'
 */
 RedirectController.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -85,7 +85,7 @@ RedirectController.delete = (options?: RouteQueryOptions): RouteDefinition<'dele
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings'
 */
 RedirectController.options = (options?: RouteQueryOptions): RouteDefinition<'options'> => ({
@@ -95,7 +95,7 @@ RedirectController.options = (options?: RouteQueryOptions): RouteDefinition<'opt
 
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
+* @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:17
 * @route '/app/settings'
 */
 RedirectController.query = (options?: RouteQueryOptions): RouteDefinition<'query'> => ({

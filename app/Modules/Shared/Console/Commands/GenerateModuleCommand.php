@@ -16,14 +16,15 @@ use App\Modules\Shared\Support\ModuleGeneration\ModuleScaffoldPlanner;
 use App\Modules\Shared\Support\ModuleGeneration\PlannedFile;
 use App\Modules\Shared\Support\ModuleGeneration\RouteProfile;
 use App\Modules\Shared\Support\ModuleGeneration\ScaffoldType;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
 
-final class GenerateModuleCommand extends Command
-{
-    protected $signature = 'generate:module
+#[Description('Scaffold a backend + frontend module and optionally extend an existing module with new page contracts.')]
+#[Signature('generate:module
         {module : Module name (PascalCase, kebab-case, snake_case, or path-like)}
         {--page=Index : Initial page name}
         {--extend : Extend an existing module with page scaffolding}
@@ -44,10 +45,9 @@ final class GenerateModuleCommand extends Command
         {--no-file-prompts : Disable interactive per-file generation prompts}
         {--force : Overwrite target files if they already exist}
         {--dry-run : Print planned operations without writing files}
-        {--base-path= : Override base path (testing only)}';
-
-    protected $description = 'Scaffold a backend + frontend module and optionally extend an existing module with new page contracts.';
-
+        {--base-path= : Override base path (testing only)}')]
+final class GenerateModuleCommand extends Command
+{
     public function __construct(
         private readonly ModuleScaffoldPlanner $moduleScaffoldPlanner,
         private readonly ModuleScaffoldExecutor $moduleScaffoldExecutor,

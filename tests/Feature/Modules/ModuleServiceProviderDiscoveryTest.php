@@ -7,5 +7,5 @@ use App\Modules\Shared\Realtime\Support\LaravelRealtimeDispatcher;
 
 test('shared module service provider is auto registered', function (): void {
     expect(app()->providerIsLoaded(ModuleServiceProvider::class))->toBeTrue();
-    expect(get_debug_type(app(RealtimeDispatcher::class)))->toBe(LaravelRealtimeDispatcher::class);
+    expect(get_debug_type(resolve(RealtimeDispatcher::class)))->toBe(LaravelRealtimeDispatcher::class);
 });

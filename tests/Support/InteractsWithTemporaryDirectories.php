@@ -26,7 +26,7 @@ trait InteractsWithTemporaryDirectories
 
     protected function ensureDirectory(string $path): void
     {
-        $filesystem = app(Filesystem::class);
+        $filesystem = resolve(Filesystem::class);
 
         if (! $filesystem->isDirectory($path)) {
             $filesystem->makeDirectory($path, 0755, true);
@@ -39,7 +39,7 @@ trait InteractsWithTemporaryDirectories
             return;
         }
 
-        $filesystem = app(Filesystem::class);
+        $filesystem = resolve(Filesystem::class);
 
         foreach ($this->temporaryDirectories as $temporaryDirectory) {
             if ($filesystem->isDirectory($temporaryDirectory)) {

@@ -43,7 +43,7 @@ composer generate
 npm run build:ssr
 ```
 
-CI fails on any drift; see [CI workflows](quality-gates.md#ci-workflows). Wayfinder output depends on two local [Composer patches](stack.md#composer-patches).
+CI fails on any drift; see [CI workflows](quality-gates.md#ci-workflows). Wayfinder output depends on a local [Composer patch](stack.md#composer-patches).
 
 ## Generation Command
 

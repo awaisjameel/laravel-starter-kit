@@ -42,7 +42,7 @@ final class UserController extends Controller
             UserActionContext::fromRequest($userCreateRequest),
         );
 
-        return redirect()->route('app.admin.users.index')
+        return to_route('app.admin.users.index')
             ->with('message', 'User created successfully');
     }
 
@@ -54,7 +54,7 @@ final class UserController extends Controller
             UserActionContext::fromRequest($userUpdateRequest),
         );
 
-        return redirect()->route('app.admin.users.index')
+        return to_route('app.admin.users.index')
             ->with('message', 'User updated successfully');
     }
 
@@ -62,7 +62,7 @@ final class UserController extends Controller
     {
         $this->userCommandHandler->delete($user, UserActionContext::fromRequest($userDestroyRequest));
 
-        return redirect()->route('app.admin.users.index')
+        return to_route('app.admin.users.index')
             ->with('message', 'User deleted successfully');
     }
 }

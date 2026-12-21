@@ -12,6 +12,8 @@ use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
 use Illuminate\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Auth\MustVerifyEmail as MustVerifyEmailContract;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -28,6 +30,8 @@ use Override;
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at
  */
+#[Unguarded]
+#[Hidden(['password', 'remember_token'])]
 final class User extends Authenticatable implements MustVerifyEmailContract
 {
     use HasApiTokens;
@@ -37,10 +41,6 @@ final class User extends Authenticatable implements MustVerifyEmailContract
 
     use MustVerifyEmail;
     use Notifiable;
-
-    protected $guarded = [];
-
-    protected $hidden = ['password', 'remember_token'];
 
     public function receivesBroadcastNotificationsOn(): string
     {
