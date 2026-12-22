@@ -11,5 +11,4 @@ enum UsersRealtimeChannel: string
 {
     case Index = 'users.index';
     case Presence = 'users.index.presence';
-    case User = 'users.{userId}';
 }

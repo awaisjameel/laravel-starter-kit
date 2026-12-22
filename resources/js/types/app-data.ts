@@ -147,13 +147,6 @@ export type UpdateUserData = {
     role: UserRole
     password: string | null
 }
-export type UserChangedBroadcastData = {
-    action: UsersRealtimeAction
-    actorUserId: number
-    targetUserId: number
-    user: UserViewData | null
-    occurredAt: string
-}
 export type UserIndexData = {
     page: number
     perPage: number
@@ -206,12 +199,10 @@ export enum UsersRealtimeAction {
 }
 export enum UsersRealtimeChannel {
     Index = 'users.index',
-    Presence = 'users.index.presence',
-    User = 'users.{userId}'
+    Presence = 'users.index.presence'
 }
 export enum UsersRealtimeEvent {
-    ListChanged = 'users.list.changed',
-    UserChanged = 'users.user.changed'
+    ListChanged = 'users.list.changed'
 }
 export type VerifyEmailPageData = {
     status: string | null

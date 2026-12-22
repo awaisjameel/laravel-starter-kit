@@ -10,5 +10,4 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 enum UsersRealtimeEvent: string
 {
     case ListChanged = 'users.list.changed';
-    case UserChanged = 'users.user.changed';
 }
