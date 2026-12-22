@@ -141,7 +141,7 @@ Read before changing application bootstrapping, modules, module discovery, owner
 - Avoid destructive schema changes without a safe transition plan.
 - New searchable or sortable fields must be evaluated for indexing.
 - Query changes must consider pagination, sorting, filtering, and N+1 behavior. Paginated ordering ends with a unique tie breaker so pages stay stable.
-- Avoid unnecessary model hydration on listing/detail endpoints; prefer eager loading and focused selects when query complexity grows.
+- Avoid unnecessary model hydration on listing/detail endpoints; prefer eager loading and focused selects when query complexity grows. Lazy loading a relation of a collection throws outside production, so load it with `with()`; production repairs a missed one instead of failing (`config/essentials.php`).
 - Backfills or data repair logic must be explicit; do not hide data migrations inside unrelated application code.
 - Model changes must preserve existing casts, auth behavior, and serialization contracts unless the task intentionally changes them.
 
