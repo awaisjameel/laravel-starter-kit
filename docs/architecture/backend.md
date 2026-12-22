@@ -125,7 +125,7 @@ Read before changing application bootstrapping, modules, module discovery, owner
 - Use enums for constrained sort/order/event/channel values.
 - Current server-table sort direction enum is `App\Modules\Shared\Enums\SortDirection`.
 - Current users sort enum is `App\Modules\Users\Enums\UserSortBy`.
-- Model date annotations use `CarbonInterface` to cover mutable and immutable casts. DTO boundaries normalize non-null dates with `CarbonImmutable::instance`; never discard an immutable date with an `instanceof Carbon` check. Essentials enables immutable dates by default.
+- Model date annotations use `CarbonInterface` to cover mutable and immutable casts. DTO boundaries normalize non-null dates with `CarbonImmutable::instance`; never discard an immutable date with an `instanceof Carbon` check. Essentials enables immutable dates by default. DTOs send dates as ISO 8601 with time and offset, and read plain dates too (`config/data.php`).
 - Exporting DTOs and enums to the frontend is covered in [contracts](contracts.md#typescript-generation).
 
 ## Errors And Exceptions

@@ -25,8 +25,11 @@ return [
      * The package will use this format when working with dates. If this option
      * is an array, it will try to convert from the first format that works,
      * and will serialize dates using the first format from the array.
+     *
+     * A moment is sent with its time and offset. The other two formats are only read: what
+     * a browser's `toISOString()` writes, and a plain date from a date field, as midnight.
      */
-    'date_format' => 'Y-m-d',
+    'date_format' => [DATE_ATOM, 'Y-m-d\TH:i:s.vP', '!Y-m-d'],
 
     /*
      * When transforming or casting dates, the following timezone will be used to
