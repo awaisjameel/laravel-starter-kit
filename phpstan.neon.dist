@@ -16,6 +16,10 @@ parameters:
         - tests
         - rector.php
     level: 9
+    # Larastan otherwise compares against Laravel's own config path, which loses a lowercase
+    # Windows drive letter (d:, as VS Code opens a folder) and reports every env() call.
+    configDirectories:
+        - %currentWorkingDirectory%/config
     tmpDir: storage/framework/cache/phpstan
     checkBenevolentUnionTypes: true
     checkMissingCallableSignature: true
