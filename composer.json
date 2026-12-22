@@ -129,7 +129,7 @@
         ],
         "qa:generated": [
             "Composer\\Config::disableProcessTimeout",
-            "bash scripts/verify-generated-module.sh"
+            "@php scripts/run-bash.php scripts/verify-generated-module.sh"
         ],
         "qa:check": [
             "Composer\\Config::disableProcessTimeout",

@@ -12,6 +12,7 @@ parameters:
         - database
         - public
         - routes
+        - scripts
         - tests
         - rector.php
     level: 9

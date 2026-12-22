@@ -55,6 +55,10 @@ while IFS= read -r -d '' path; do
 done < <(git -C "${SOURCE}" ls-files --others --exclude-standard -z)
 
 cd "${SANDBOX}"
+
+# Slow disks and virus scanners can take minutes to unpack one package.
+export COMPOSER_PROCESS_TIMEOUT=0
+
 cp .env.example .env
 
 echo "Installing locked dependencies in the isolated checkout"
