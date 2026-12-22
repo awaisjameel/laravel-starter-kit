@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Models\User;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Mail\Events\MessageSent;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\URL;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -60,4 +62,16 @@ test('email is not verified with invalid hash', function (): void {
 
     $freshUser = $user->fresh();
     expect($freshUser?->hasVerifiedEmail())->toBeFalse();
+});
+
+test('the worker sends a new verification link after the request', function (): void {
+    config()->set('queue.default', 'database');
+    Event::fake([MessageSent::class]);
+    $user = User::factory()->unverified()->create();
+
+    $this->actingAs($user)->post('/auth/email/verification-notification')->assertSessionHas('status', 'verification-link-sent');
+    Event::assertNotDispatched(MessageSent::class);
+
+    Artisan::call('queue:work', ['--once' => true, '--queue' => 'high']);
+    Event::assertDispatched(MessageSent::class);
 });

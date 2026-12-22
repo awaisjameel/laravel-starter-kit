@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\UserRole;
+use App\Modules\Auth\Notifications\ResetPasswordNotification;
+use App\Modules\Auth\Notifications\VerifyEmailNotification;
 use App\Modules\Shared\Data\UserViewData;
 use App\Modules\Shared\Enums\SharedRealtimeChannel;
 use App\Modules\Shared\Realtime\Support\ChannelPatternResolver;
@@ -19,6 +21,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Override;
+use SensitiveParameter;
 
 /**
  * @property int $id
@@ -45,6 +48,20 @@ final class User extends Authenticatable implements MustVerifyEmailContract
     public function receivesBroadcastNotificationsOn(): string
     {
         return ChannelPatternResolver::resolve(SharedRealtimeChannel::UserNotifications->value, ['userId' => $this->id]);
+    }
+
+    /**
+     * @param  string  $token
+     */
+    #[Override]
+    public function sendPasswordResetNotification(#[SensitiveParameter] $token): void
+    {
+        $this->notify(new ResetPasswordNotification($token));
+    }
+
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new VerifyEmailNotification);
     }
 
     public function toViewData(): UserViewData
