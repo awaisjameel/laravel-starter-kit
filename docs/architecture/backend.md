@@ -125,7 +125,7 @@ Read before changing application bootstrapping, modules, module discovery, owner
 - Use enums for constrained sort/order/event/channel values.
 - Current server-table sort direction enum is `App\Modules\Shared\Enums\SortDirection`.
 - Current users sort enum is `App\Modules\Users\Enums\UserSortBy`.
-- Model date annotations use `CarbonInterface` to cover mutable and immutable casts. DTO boundaries normalize non-null dates with `CarbonImmutable::instance`; never discard an immutable date with an `instanceof Carbon` check. Essentials enables immutable dates by default.
+- Model date annotations use `CarbonInterface` to cover mutable and immutable casts. DTO boundaries normalize non-null dates with `CarbonImmutable::instance`; never discard an immutable date with an `instanceof Carbon` check. Essentials enables immutable dates by default. DTOs send dates as ISO 8601 with time and offset, and read plain dates too (`config/data.php`).
 - Exporting DTOs and enums to the frontend is covered in [contracts](contracts.md#typescript-generation).
 
 ## Errors And Exceptions
@@ -141,7 +141,7 @@ Read before changing application bootstrapping, modules, module discovery, owner
 - Avoid destructive schema changes without a safe transition plan.
 - New searchable or sortable fields must be evaluated for indexing.
 - Query changes must consider pagination, sorting, filtering, and N+1 behavior. Paginated ordering ends with a unique tie breaker so pages stay stable.
-- Avoid unnecessary model hydration on listing/detail endpoints; prefer eager loading and focused selects when query complexity grows.
+- Avoid unnecessary model hydration on listing/detail endpoints; prefer eager loading and focused selects when query complexity grows. Lazy loading a relation of a collection throws outside production, so load it with `with()`; production repairs a missed one instead of failing (`config/essentials.php`).
 - Backfills or data repair logic must be explicit; do not hide data migrations inside unrelated application code.
 - Model changes must preserve existing casts, auth behavior, and serialization contracts unless the task intentionally changes them.
 

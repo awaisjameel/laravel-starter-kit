@@ -12,7 +12,7 @@ Channel pattern enums, event-name enums, presence payloads, and broadcast payloa
     - `MutationContext`
     - `UserManagementEvent`
     - listeners under `app/Modules/Users/Listeners/**`
-- `UserManagementEvent` implements `ShouldDispatchAfterCommit`. Dispatch it after persistence succeeds; rolled-back transactions must not emit audit, notification, or realtime side effects. `UserActionContext` snapshots actor and target models so later changes within the transaction cannot rewrite an earlier event. Deleted-user broadcasts carry `user: null`.
+- `UserManagementEvent` implements `ShouldDispatchAfterCommit`. Dispatch it after persistence succeeds; rolled-back transactions must not emit audit, notification, or realtime side effects. `UserActionContext` snapshots actor and target as `UserViewData`, so later changes within the transaction cannot rewrite an earlier event and a queued listener never stores a password hash. Never put a model in a mutation context or a domain event.
 - Listeners translate domain events into realtime broadcasts and notifications.
 - Realtime events should extend `app/Modules/Shared/Realtime/Events/RealtimeEvent`.
 - `RealtimeEvent` currently broadcasts:

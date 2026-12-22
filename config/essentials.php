@@ -20,14 +20,12 @@ return [
     | Aggressive Prefetching
     |--------------------------------------------------------------------------
     |
-    | This option allows you to enable aggressive prefetching for your
-    | application. It improves front-end load times and user experience.
-    |
-    | Enabled by default.
+    | Off: it makes every page, also a public one, download every other page
+    | of the application in the background. Prefetch single links instead.
     |
     */
 
-    AggressivePrefetching::class => true,
+    AggressivePrefetching::class => false,
 
     /*
     |--------------------------------------------------------------------------
@@ -38,13 +36,12 @@ return [
     | for your models. It reduces N+1 query issues and improves
     | performance without needing with() everywhere.
     |
-    | Enabled by default.
-    |
-    | Note: This option is only available in Laravel 12.8 and above.
+    | Only in production: a forgotten eager load is repaired there, but fails
+    | everywhere else, so that a test or a page view shows it.
     |
     */
 
-    AutomaticallyEagerLoadRelationships::class => true,
+    AutomaticallyEagerLoadRelationships::class => env('APP_ENV') === 'production',
 
     /*
     |--------------------------------------------------------------------------

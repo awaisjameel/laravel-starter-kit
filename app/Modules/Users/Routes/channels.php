@@ -17,11 +17,3 @@ Broadcast::channel(UsersRealtimeChannel::Presence->value, static function (User 
 
     return PresenceMemberData::fromUser($user)->toArray();
 });
-
-Broadcast::channel(UsersRealtimeChannel::User->value, static function (User $user, int $userId): bool {
-    if (Gate::forUser($user)->allows('manage-users')) {
-        return true;
-    }
-
-    return $user->id === $userId;
-});

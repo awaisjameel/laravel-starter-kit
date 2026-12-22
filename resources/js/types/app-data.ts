@@ -123,16 +123,11 @@ export type SharedFlashData = {
 }
 export type SharedPageData = {
     name: string
-    quote: SharedQuoteData
     auth: SharedAuthData
     flash: SharedFlashData
     location: string
     sidebarOpen: boolean
     appearance: Appearance
-}
-export type SharedQuoteData = {
-    message: string
-    author: string
 }
 export enum SharedRealtimeChannel {
     UserNotifications = 'users.{userId}.notifications'
@@ -146,13 +141,6 @@ export type UpdateUserData = {
     email: string
     role: UserRole
     password: string | null
-}
-export type UserChangedBroadcastData = {
-    action: UsersRealtimeAction
-    actorUserId: number
-    targetUserId: number
-    user: UserViewData | null
-    occurredAt: string
 }
 export type UserIndexData = {
     page: number
@@ -206,12 +194,10 @@ export enum UsersRealtimeAction {
 }
 export enum UsersRealtimeChannel {
     Index = 'users.index',
-    Presence = 'users.index.presence',
-    User = 'users.{userId}'
+    Presence = 'users.index.presence'
 }
 export enum UsersRealtimeEvent {
-    ListChanged = 'users.list.changed',
-    UserChanged = 'users.user.changed'
+    ListChanged = 'users.list.changed'
 }
 export type VerifyEmailPageData = {
     status: string | null

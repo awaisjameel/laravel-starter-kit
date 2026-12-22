@@ -87,6 +87,7 @@ Route names and URIs are domain-prefixed (`marketing.*`, `auth.*`, `app.*`, `api
 
 - Sensitive auth endpoints must use the `auth-sensitive` rate limiter.
 - Password confirmation uses this limiter in addition to registration, reset, and verification notification endpoints.
+- Password reset and verification emails are queued on `high` with retries (`app/Modules/Auth/Notifications`), so a request never waits for the mail server; they are sent only while a queue worker runs. The reset job is encrypted because it holds the token.
 - `AppServiceProvider` currently defines `auth-sensitive` as `5` requests per minute per IP.
 - The `User` model invalidates email verification whenever its email changes through a model update, covering profile and admin transports. Bulk SQL updates bypass model events and must preserve this invariant explicitly.
 - Security headers must continue to be set by `App\Http\Middleware\SecurityHeaders`.

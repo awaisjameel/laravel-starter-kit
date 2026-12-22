@@ -20,7 +20,7 @@ test('profile page is displayed', function (): void {
         ->assertInertia(fn (Assert $assert): Assert => $assert
             ->where('mustVerifyEmail', true)
             ->where('status', null)
-            ->where('auth.user.email_verified_at', $user->email_verified_at?->format(config()->string('data.date_format')))
+            ->where('auth.user.email_verified_at', $user->email_verified_at?->format(DATE_ATOM))
         );
 });
 test('profile information can be updated', function (): void {

@@ -31,6 +31,7 @@ Read before writing or moving tests, changing test configuration (`tests/Pest.ph
 ## Frontend (Vitest)
 
 - Frontend logic tests live as `resources/js/**/*.test.ts` and run under Vitest with `jsdom` through `npm run test:unit`.
+- On Windows, start Vitest from a path with an uppercase drive letter (`D:\...`). From `d:\...` it loads itself twice and every file fails with "failed to find the current suite", before any configuration is read.
 - `vitest.config.ts` mirrors the runtime auto-import and component registration; see [frontend](frontend.md#auto-import-and-component-registration) for what may be stubbed.
 - The compiler regression test is described under [TypeScript bridge](stack.md#typescript-bridge).
 

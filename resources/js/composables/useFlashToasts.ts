@@ -2,12 +2,15 @@ export function useFlashToasts() {
     const page = useAppPage()
     const { success, error, info } = useToast()
 
+    // A new response brings a new flash object, so the same words twice in a row are two toasts.
     watch(
-        () => [page.props.flash.message ?? '', page.props.flash.error ?? '', page.props.flash.status ?? ''] as const,
-        ([message, messageError, status], previousValues) => {
-            const previousMessage = previousValues?.[0] ?? ''
-            const previousError = previousValues?.[1] ?? ''
-            const previousStatus = previousValues?.[2] ?? ''
+        () => {
+            const { flash } = page.props
+
+            return [flash, flash.message ?? '', flash.error ?? '', flash.status ?? ''] as const
+        },
+        ([flash, message, messageError, status], previousValues) => {
+            const [, previousMessage, previousError, previousStatus] = previousValues?.[0] === flash ? previousValues : []
 
             if (message !== '' && message !== previousMessage) {
                 success({ title: message })

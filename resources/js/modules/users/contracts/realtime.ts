@@ -1,4 +1,4 @@
-import type { PresenceMemberData, UserChangedBroadcastData, UserManagementNotificationData, UsersListChangedBroadcastData } from '@/types/app-data'
+import type { PresenceMemberData, UserManagementNotificationData, UsersListChangedBroadcastData } from '@/types/app-data'
 import { SharedRealtimeChannel, UsersRealtimeChannel, UsersRealtimeEvent } from '@/types/app-data'
 import type { MaybeRefOrGetter } from 'vue'
 
@@ -43,17 +43,4 @@ export function useUsersIndexRealtime(options: UseUsersIndexRealtimeOptions) {
         presence,
         activeCollaboratorCount
     }
-}
-
-export function useUserRealtime(userId: MaybeRefOrGetter<number>, onMessage?: (payload: UserChangedBroadcastData) => void) {
-    const resolvedUserId = computed(() => toValue(userId))
-
-    return useRealtimeEvent<UserChangedBroadcastData>({
-        channel: resolveRealtimeChannel(UsersRealtimeChannel.User, {
-            userId: resolvedUserId.value
-        }),
-        event: UsersRealtimeEvent.UserChanged,
-        dependencies: [resolvedUserId.value],
-        onMessage
-    })
 }

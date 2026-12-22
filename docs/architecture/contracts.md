@@ -26,7 +26,7 @@ Read before adding or changing a DTO, enum, shared page prop, route, channel, pr
 ## Shared Page Props
 
 - Current shared auth user contract is `App\Modules\Shared\Data\UserViewData|null`; do not serialize the raw user model into Inertia props.
-- `SharedPageData` and its nested `SharedAuthData`, `SharedFlashData`, and `SharedQuoteData` own application-wide Inertia props. `AppPageProps` composes the generated type with page-specific props. Flash fields are always present as `string|null`; do not redeclare these shapes in TypeScript.
+- `SharedPageData` and its nested `SharedAuthData` and `SharedFlashData` own application-wide Inertia props. `AppPageProps` composes the generated type with page-specific props. Flash fields are always present as `string|null`; do not redeclare these shapes in TypeScript.
 - The frontend binding of these props is described in [frontend](frontend.md#typescript-declarations).
 
 ## Generated Artifacts

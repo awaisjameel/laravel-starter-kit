@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Modules\Users\Enums\UsersRealtimeChannel;
-use App\Modules\Users\Events\Broadcast\UserChanged;
 use App\Modules\Users\Events\Broadcast\UsersListChanged;
 use App\Modules\Users\Notifications\UserManagementBroadcastNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -15,7 +14,7 @@ use Illuminate\Support\Facades\Notification;
 uses(RefreshDatabase::class);
 
 test('creating a user dispatches realtime events and notifications', function (): void {
-    Event::fake([UsersListChanged::class, UserChanged::class]);
+    Event::fake([UsersListChanged::class]);
     Notification::fake();
 
     $admin = User::factory()->create(['role' => UserRole::Admin]);
@@ -42,20 +41,10 @@ test('creating a user dispatches realtime events and notifications', function ()
         return true;
     });
 
-    Event::assertDispatched(static function (UserChanged $userChanged): true {
-        $payload = $userChanged->broadcastWith();
-
-        expect($userChanged->broadcastAs())->toBe('users.user.changed')
-            ->and($payload)->toMatchArray(['action' => 'create'])
-            ->and(data_get($payload, 'user.email'))->toBe('realtime-user@example.com');
-
-        return true;
-    });
-
     Notification::assertSentTo($otherAdmin, UserManagementBroadcastNotification::class);
 });
 test('updating a user dispatches realtime events', function (): void {
-    Event::fake([UsersListChanged::class, UserChanged::class]);
+    Event::fake([UsersListChanged::class]);
 
     $admin = User::factory()->create(['role' => UserRole::Admin]);
     $target = User::factory()->create(['role' => UserRole::User]);
@@ -75,14 +64,9 @@ test('updating a user dispatches realtime events', function (): void {
 
         return true;
     });
-    Event::assertDispatched(static function (UserChanged $userChanged): true {
-        expect($userChanged->broadcastWith())->toMatchArray(['action' => 'update']);
-
-        return true;
-    });
 });
 test('deleting a user dispatches realtime events', function (): void {
-    Event::fake([UsersListChanged::class, UserChanged::class]);
+    Event::fake([UsersListChanged::class]);
 
     $admin = User::factory()->create(['role' => UserRole::Admin]);
     $target = User::factory()->create(['role' => UserRole::User]);
@@ -94,11 +78,6 @@ test('deleting a user dispatches realtime events', function (): void {
 
     Event::assertDispatched(static function (UsersListChanged $usersListChanged): true {
         expect($usersListChanged->broadcastWith())->toMatchArray(['action' => 'delete']);
-
-        return true;
-    });
-    Event::assertDispatched(static function (UserChanged $userChanged): true {
-        expect($userChanged->broadcastWith())->toMatchArray(['action' => 'delete', 'user' => null]);
 
         return true;
     });

@@ -17,7 +17,7 @@ Read before adding, removing, or upgrading a Composer or npm dependency, changin
 - PHPStan/Larastan: `^2.4` / `^3.16` at level 9 with official strict and deprecation rules
 - Rector: `^2.9`
 - Pint: `^1.33`
-- Laravel Boost: `^2.11`
+- Laravel Boost: `^2.11`, started over MCP by `.mcp.json` (Claude Code), `.codex/config.toml` (Codex), and `.vscode/mcp.json` (VS Code). Keep the three alike
 - Vue: `^3.5.48`
 - VueUse: `^15.1`
 - Reka UI: `^2.12`

@@ -15,11 +15,9 @@ final class SendUserManagementBroadcastNotification
     public function handle(UserManagementEvent $userManagementEvent): void
     {
         $mutationContext = $userManagementEvent->context;
-        /** @var User $actor */
-        $actor = $mutationContext->actor;
         $admins = User::query()
             ->where('role', UserRole::Admin)
-            ->whereKeyNot($actor->id)
+            ->whereKeyNot($mutationContext->actor->id)
             ->get();
 
         if ($admins->isEmpty()) {

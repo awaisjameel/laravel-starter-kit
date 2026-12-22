@@ -30,8 +30,8 @@ test('create dispatches management event with context metadata', function (): vo
     );
 
     Event::assertDispatched(static fn (UserManagementEvent $userManagementEvent): bool => $userManagementEvent->context->action === 'create'
-        && $userManagementEvent->context->actor->is($actor)
-        && $userManagementEvent->context->target?->is($userCommandResult->user) === true
+        && $userManagementEvent->context->actor->id === $actor->id
+        && $userManagementEvent->context->target?->id === $userCommandResult->user->id
         && $userManagementEvent->context->ipAddress() === '127.0.0.1'
         && $userManagementEvent->context->userAgent() === 'Pest'
         && $userManagementEvent->context->socketId() === '1234.5678'
@@ -67,8 +67,8 @@ test('update dispatches management event with audited changes', function (): voi
         ]);
 
         return $userManagementEvent->context->action === 'update'
-            && $userManagementEvent->context->actor->is($actor)
-            && $userManagementEvent->context->target?->is($target) === true;
+            && $userManagementEvent->context->actor->id === $actor->id
+            && $userManagementEvent->context->target?->id === $target->id;
     });
 });
 test('delete dispatches management event after removing user', function (): void {
@@ -80,7 +80,7 @@ test('delete dispatches management event after removing user', function (): void
     resolve(UserCommandHandler::class)->delete($target, $this->userActionContext($actor));
 
     Event::assertDispatched(static fn (UserManagementEvent $userManagementEvent): bool => $userManagementEvent->context->action === 'delete'
-        && $userManagementEvent->context->actor->is($actor)
+        && $userManagementEvent->context->actor->id === $actor->id
         && $userManagementEvent->context->target?->id === $target->id
         && $userManagementEvent->context->socketId() === '1234.5678'
         && $userManagementEvent->context->changes === []);
@@ -159,11 +159,28 @@ test('deferred events retain each mutation snapshot until commit', function (): 
     Event::assertDispatchedTimes(UserManagementEvent::class, 3);
     Event::assertDispatched(static fn (UserManagementEvent $userManagementEvent): bool => $userManagementEvent->context->action === 'update'
         && $userManagementEvent->context->target?->name === 'First'
-        && $userManagementEvent->context->target->exists
         && $userManagementEvent->context->actor->name !== 'Changed after dispatch');
     Event::assertDispatched(static fn (UserManagementEvent $userManagementEvent): bool => $userManagementEvent->context->action === 'update'
-        && $userManagementEvent->context->target?->name === 'Second'
-        && $userManagementEvent->context->target->exists);
+        && $userManagementEvent->context->target?->name === 'Second');
     Event::assertDispatched(static fn (UserManagementEvent $userManagementEvent): bool => $userManagementEvent->context->action === 'delete'
-        && $userManagementEvent->context->target?->exists === false);
+        && $userManagementEvent->context->target?->name === 'Second');
+});
+
+test('a management event carries no password hash or token', function (): void {
+    Event::fake([UserManagementEvent::class]);
+    $actor = User::factory()->create(['role' => UserRole::Admin]);
+    $target = User::factory()->create();
+
+    resolve(UserCommandHandler::class)->update($target, new UpdateUserData('Renamed', $target->email, $target->role, 'Password456!@#'), $this->userActionContext($actor));
+
+    Event::assertDispatched(static function (UserManagementEvent $userManagementEvent) use ($actor, $target): true {
+        expect(serialize($userManagementEvent))
+            ->toContain('Renamed')
+            ->not->toContain('Password456!@#')
+            ->not->toContain($actor->password)
+            ->not->toContain($target->password)
+            ->not->toContain((string) $actor->remember_token);
+
+        return true;
+    });
 });
