@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Users\Notifications;
 
-use App\Models\User;
+use App\Modules\Shared\Data\UserViewData;
 use App\Modules\Shared\Mutations\MutationContext;
 use App\Modules\Users\Data\UserManagementNotificationData;
 use App\Modules\Users\Enums\UsersRealtimeAction;
@@ -30,13 +30,11 @@ final class UserManagementBroadcastNotification extends Notification implements 
     }
 
     /**
-     * @param  MutationContext<User, User|null>  $mutationContext
+     * @param  MutationContext<UserViewData, UserViewData|null>  $mutationContext
      */
     public static function fromMutationContext(MutationContext $mutationContext): self
     {
-        /** @var User $actor */
         $actor = $mutationContext->actor;
-        /** @var ?User $target */
         $target = $mutationContext->target;
 
         return new self(
@@ -44,7 +42,7 @@ final class UserManagementBroadcastNotification extends Notification implements 
             actorUserId: $actor->id,
             actorName: $actor->name,
             targetUserId: $target?->id,
-            targetLabel: $target instanceof User ? $target->name : 'a user',
+            targetLabel: $target->name ?? 'a user',
             occurredAt: $mutationContext->occurredAt(),
         );
     }
