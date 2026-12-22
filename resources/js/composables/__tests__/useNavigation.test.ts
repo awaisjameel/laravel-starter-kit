@@ -76,10 +76,6 @@ function createMockPage({ url, role }: { url: string; role: UserRole | null }): 
         url,
         props: {
             name: 'Test Page',
-            quote: {
-                message: '',
-                author: ''
-            },
             auth: {
                 user: role === null ? null : createUser(role)
             },

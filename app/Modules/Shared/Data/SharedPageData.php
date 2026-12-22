@@ -13,7 +13,6 @@ final class SharedPageData extends Data
 {
     public function __construct(
         public string $name,
-        public SharedQuoteData $quote,
         public SharedAuthData $auth,
         public SharedFlashData $flash,
         public string $location,

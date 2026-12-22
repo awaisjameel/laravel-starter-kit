@@ -8,8 +8,6 @@ use App\Enums\Appearance;
 use App\Modules\Shared\Data\SharedAuthData;
 use App\Modules\Shared\Data\SharedFlashData;
 use App\Modules\Shared\Data\SharedPageData;
-use App\Modules\Shared\Data\SharedQuoteData;
-use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Override;
@@ -46,17 +44,10 @@ final class HandleInertiaRequests extends Middleware
     #[Override]
     public function share(Request $request): array
     {
-        $quote = Inspiring::quotes()->random();
-        $quoteText = is_string($quote) ? $quote : '';
-        $quoteParts = explode('-', $quoteText, 2);
-        $message = $quoteParts[0];
-        $author = $quoteParts[1] ?? '';
-
         return [
             ...parent::share($request),
             ...new SharedPageData(
                 name: config()->string('app.name'),
-                quote: new SharedQuoteData(mb_trim($message), mb_trim($author)),
                 auth: new SharedAuthData($request->user()?->toViewData()),
                 flash: SharedFlashData::fromSession($request->session()),
                 location: $request->fullUrl(),

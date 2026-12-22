@@ -14,9 +14,7 @@ test('shared guest props preserve explicit nulls and the complete request url', 
         ->where('flash', ['message' => null, 'error' => null, 'status' => null])
         ->where('location', 'http://localhost/?campaign=starter')
         ->where('sidebarOpen', true)
-        ->where('appearance', 'light')
-        ->has('quote.message')
-        ->has('quote.author'));
+        ->where('appearance', 'light'));
 });
 
 test('shared auth uses the public dto and never exposes credentials', function (): void {
