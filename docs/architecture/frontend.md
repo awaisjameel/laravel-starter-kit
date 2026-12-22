@@ -85,6 +85,6 @@ Read before adding or moving frontend source, changing TypeScript declarations, 
 ## Notifications
 
 - Global toasts are handled via `useToast` + `AppToaster`.
-- Inertia flash props (`message`, `error`, `status`) are bridged to toasts through `useFlashToasts`.
+- Inertia flash props (`message`, `error`, `status`) are bridged to toasts through `useFlashToasts`. Every response that carries a message shows it, also when it repeats the one before.
 - Toasts are client-only: `useToast` drops them during SSR and `AppToaster` renders none until it is mounted, which keeps the server output and the first client render identical. Do not remove either guard without moving the toast state out of module scope.
 - Use inline messages only for persistent instructional content that should not be transient.

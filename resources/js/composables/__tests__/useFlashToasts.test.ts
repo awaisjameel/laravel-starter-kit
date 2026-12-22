@@ -84,6 +84,16 @@ describe('useFlashToasts', () => {
         expect(success).toHaveBeenCalledTimes(1)
         expect(info).toHaveBeenCalledTimes(1)
     })
+
+    it('says the same thing again when a later response repeats it', async () => {
+        useFlashToasts()
+        mockPage.props.flash = { message: 'Saved', error: null, status: null }
+        await nextTick()
+        mockPage.props.flash = { message: 'Saved', error: null, status: null }
+        await nextTick()
+
+        expect(success).toHaveBeenCalledTimes(2)
+    })
 })
 
 function createMockPage(): MockPage {
