@@ -10,6 +10,7 @@ Read before changing `resources/js/app.ts`, `resources/js/components/AppRoot.vue
 - `setup` uses `createSSRApp` on the server and for roots Inertia marks with `data-server-rendered`, and `createApp` otherwise, so `INERTIA_SSR_ENABLED` can be toggled without a hydration mismatch.
 - `setup` calls VueUse's `provideSSRWidth` with the desktop breakpoint. The server cannot measure a viewport, so media queries (the sidebar's mobile check) resolve against that width on the server and during hydration, then switch to the real viewport after mount. Without it, narrow screens hydrate a different sidebar tree and every later `useId()` shifts, breaking label and `aria-describedby` targets in production.
 - Code at the top level of `app.ts` runs in both environments. Guard browser globals with `import.meta.env.SSR`, which Vite replaces at build time.
+- A page loads only its own code. Laravel's aggressive prefetching stays off (`config/essentials.php`), because it makes every page, also a public one, download all the others. Use `<Link prefetch>` where the next page is likely.
 - The root Blade template uses `data-inertia` (not `inertia`) on head elements, per Inertia v3.
 
 ## Request Isolation

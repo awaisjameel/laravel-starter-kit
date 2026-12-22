@@ -20,14 +20,12 @@ return [
     | Aggressive Prefetching
     |--------------------------------------------------------------------------
     |
-    | This option allows you to enable aggressive prefetching for your
-    | application. It improves front-end load times and user experience.
-    |
-    | Enabled by default.
+    | Off: it makes every page, also a public one, download every other page
+    | of the application in the background. Prefetch single links instead.
     |
     */
 
-    AggressivePrefetching::class => true,
+    AggressivePrefetching::class => false,
 
     /*
     |--------------------------------------------------------------------------
