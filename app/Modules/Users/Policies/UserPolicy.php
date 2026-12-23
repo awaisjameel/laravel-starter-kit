@@ -14,9 +14,9 @@ final class UserPolicy
         return $this->isAdmin($user);
     }
 
-    public function view(User $user, User $model): bool
+    public function view(User $user, User $targetUser): bool
     {
-        return $this->isAdmin($user) && $model->exists;
+        return $this->isAdmin($user) && $targetUser->exists;
     }
 
     public function create(User $user): bool
@@ -24,14 +24,14 @@ final class UserPolicy
         return $this->isAdmin($user);
     }
 
-    public function update(User $user, User $model): bool
+    public function update(User $user, User $targetUser): bool
     {
-        return $this->isAdmin($user) && $model->exists;
+        return $this->isAdmin($user) && $targetUser->exists;
     }
 
-    public function delete(User $user, User $model): bool
+    public function delete(User $user, User $targetUser): bool
     {
-        return $this->isAdmin($user) && $user->id !== $model->id;
+        return $this->isAdmin($user) && $user->id !== $targetUser->id;
     }
 
     private function isAdmin(User $user): bool

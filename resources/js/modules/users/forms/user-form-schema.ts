@@ -1,11 +1,11 @@
 import type { FormValuesFromData } from '@/lib/forms'
-import type { CreateUserData } from '@/types/app-data'
+import type { UserCreateData } from '@/types/app-data'
 import { UserRole } from '@/types/app-data'
 
 export type UserFormValues = FormValuesFromData<
-    CreateUserData,
+    UserCreateData,
     {
-        role: CreateUserData['role'] | ''
+        role: UserCreateData['role'] | ''
     }
 >
 

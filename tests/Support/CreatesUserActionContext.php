@@ -14,7 +14,7 @@ trait CreatesUserActionContext
     protected function userActionContext(User $user): UserActionContext
     {
         return new UserActionContext(
-            actor: $user,
+            actorUser: $user,
             metadata: new MutationMetadata(
                 ipAddress: '127.0.0.1',
                 userAgent: 'Pest',

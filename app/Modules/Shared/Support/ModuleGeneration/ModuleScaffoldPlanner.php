@@ -40,58 +40,58 @@ final readonly class ModuleScaffoldPlanner
         }
 
         $directories = [];
-        $files = [];
+        $plannedFiles = [];
 
         if ($generateModuleInput->generateCrud || $generateModuleInput->generateApi) {
-            $this->appendSharedBackendSupportScaffold($generateModuleInput, $directories, $files);
+            $this->appendSharedBackendSupportScaffold($generateModuleInput, $directories, $plannedFiles);
         }
 
         if ($generateModuleInput->generateCrud) {
-            $this->appendCrudBackendScaffold($generateModuleInput, $directories, $files);
-            $this->appendFeatureTestScaffold($generateModuleInput, $directories, $files);
+            $this->appendCrudBackendScaffold($generateModuleInput, $directories, $plannedFiles);
+            $this->appendFeatureTestScaffold($generateModuleInput, $directories, $plannedFiles);
         }
 
         if ($this->shouldGenerateRoleGateFile($generateModuleInput)) {
-            $this->appendCrudRoleGateScaffold($generateModuleInput, $directories, $files);
+            $this->appendCrudRoleGateScaffold($generateModuleInput, $directories, $plannedFiles);
         }
 
         if ($generateModuleInput->generateApi) {
-            $this->appendApiBackendScaffold($generateModuleInput, $directories, $files);
+            $this->appendApiBackendScaffold($generateModuleInput, $directories, $plannedFiles);
 
             if ($generateModuleInput->generateApiFeatureTest) {
-                $this->appendApiFeatureTestScaffold($generateModuleInput, $directories, $files);
+                $this->appendApiFeatureTestScaffold($generateModuleInput, $directories, $plannedFiles);
             }
         }
 
         if ($generateModuleInput->generateModel) {
-            $this->appendModelAndMigrationScaffold($generateModuleInput, $directories, $files);
+            $this->appendModelAndMigrationScaffold($generateModuleInput, $directories, $plannedFiles);
         }
 
         if ($generateModuleInput->generatePage) {
-            $this->appendFrontendPageScaffold($generateModuleInput, $directories, $files);
+            $this->appendFrontendPageScaffold($generateModuleInput, $directories, $plannedFiles);
         }
 
         $directories = array_values(array_unique($directories));
         sort($directories, SORT_STRING);
-        $files = $this->uniquePlannedFiles($files);
+        $plannedFiles = $this->uniquePlannedFiles($plannedFiles);
 
         usort(
-            $files,
-            static fn (PlannedFile $left, PlannedFile $right): int => $left->path <=> $right->path,
+            $plannedFiles,
+            static fn (PlannedFile $leftPlannedFile, PlannedFile $rightPlannedFile): int => $leftPlannedFile->path <=> $rightPlannedFile->path,
         );
 
         return new ModuleScaffoldPlan(
             moduleExists: $moduleExists,
             directories: $directories,
-            files: $files,
+            files: $plannedFiles,
         );
     }
 
     /**
      * @param  array<int, string>  $directories
-     * @param  array<int, PlannedFile>  $files
+     * @param  array<int, PlannedFile>  $plannedFiles
      */
-    private function appendSharedBackendSupportScaffold(GenerateModuleInput $generateModuleInput, array &$directories, array &$files): void
+    private function appendSharedBackendSupportScaffold(GenerateModuleInput $generateModuleInput, array &$directories, array &$plannedFiles): void
     {
         $moduleRootPath = $this->moduleRootPath($generateModuleInput);
         $requestsPath = $moduleRootPath.'/Http/Requests';
@@ -118,7 +118,7 @@ final readonly class ModuleScaffoldPlanner
             'storeDataVariable' => lcfirst($this->storeDataClassName($generateModuleInput)),
         ];
 
-        $files[] = new PlannedFile(
+        $plannedFiles[] = new PlannedFile(
             path: sprintf('%s/%sStoreRequest.php', $requestsPath, $generateModuleInput->pagePascalName),
             contents: $this->templateRenderer->render(
                 base_path('stubs/module-generation/backend/request.stub'),
@@ -126,7 +126,7 @@ final readonly class ModuleScaffoldPlanner
             ),
         );
 
-        $files[] = new PlannedFile(
+        $plannedFiles[] = new PlannedFile(
             path: sprintf('%s/%sUpdateRequest.php', $requestsPath, $generateModuleInput->pagePascalName),
             contents: $this->templateRenderer->render(
                 base_path('stubs/module-generation/backend/update-request.stub'),
@@ -134,7 +134,7 @@ final readonly class ModuleScaffoldPlanner
             ),
         );
 
-        $files[] = new PlannedFile(
+        $plannedFiles[] = new PlannedFile(
             path: sprintf('%s/%s.php', $dataPath, $this->storeDataClassName($generateModuleInput)),
             contents: $this->templateRenderer->render(
                 base_path('stubs/module-generation/backend/data.stub'),
@@ -142,7 +142,7 @@ final readonly class ModuleScaffoldPlanner
             ),
         );
 
-        $files[] = new PlannedFile(
+        $plannedFiles[] = new PlannedFile(
             path: sprintf('%s/%sQueries.php', $queriesPath, $this->modelClassName($generateModuleInput->moduleName)),
             contents: $this->templateRenderer->render(
                 base_path('stubs/module-generation/backend/query.stub'),
@@ -150,7 +150,7 @@ final readonly class ModuleScaffoldPlanner
             ),
         );
 
-        $files[] = new PlannedFile(
+        $plannedFiles[] = new PlannedFile(
             path: sprintf('%s/%sCommands.php', $commandsPath, $this->modelClassName($generateModuleInput->moduleName)),
             contents: $this->templateRenderer->render(
                 base_path('stubs/module-generation/backend/command.stub'),
@@ -159,7 +159,7 @@ final readonly class ModuleScaffoldPlanner
         );
 
         if ($this->shouldGenerateHandlers($generateModuleInput)) {
-            $files[] = new PlannedFile(
+            $plannedFiles[] = new PlannedFile(
                 path: sprintf('%s/%sQueryHandler.php', $handlersPath, $this->modelClassName($generateModuleInput->moduleName)),
                 contents: $this->templateRenderer->render(
                     base_path('stubs/module-generation/backend/query-handler.stub'),
@@ -167,7 +167,7 @@ final readonly class ModuleScaffoldPlanner
                 ),
             );
 
-            $files[] = new PlannedFile(
+            $plannedFiles[] = new PlannedFile(
                 path: sprintf('%s/%sCommandHandler.php', $handlersPath, $this->modelClassName($generateModuleInput->moduleName)),
                 contents: $this->templateRenderer->render(
                     base_path('stubs/module-generation/backend/command-handler.stub'),
@@ -179,9 +179,9 @@ final readonly class ModuleScaffoldPlanner
 
     /**
      * @param  array<int, string>  $directories
-     * @param  array<int, PlannedFile>  $files
+     * @param  array<int, PlannedFile>  $plannedFiles
      */
-    private function appendCrudBackendScaffold(GenerateModuleInput $generateModuleInput, array &$directories, array &$files): void
+    private function appendCrudBackendScaffold(GenerateModuleInput $generateModuleInput, array &$directories, array &$plannedFiles): void
     {
         $moduleRootPath = $this->moduleRootPath($generateModuleInput);
         $controllersPath = $moduleRootPath.'/Http/Controllers';
@@ -236,11 +236,12 @@ final readonly class ModuleScaffoldPlanner
             'pagePascalName' => $pagePascalName,
             'modelClass' => $modelClass,
             'modelVariable' => $modelVariable,
+            'modelPluralVariable' => $this->modelPluralVariableName($generateModuleInput->moduleName),
             'pageDataClass' => $pageDataClass,
             'listItemDataClass' => $listItemDataClass,
         ];
 
-        $files[] = new PlannedFile(
+        $plannedFiles[] = new PlannedFile(
             path: sprintf('%s/%sController.php', $controllersPath, $pagePascalName),
             contents: $this->templateRenderer->render(
                 $controllerStubPath,
@@ -248,7 +249,7 @@ final readonly class ModuleScaffoldPlanner
             ),
         );
 
-        $files[] = new PlannedFile(
+        $plannedFiles[] = new PlannedFile(
             path: sprintf('%s/%s.php', $dataPath, $listItemDataClass),
             contents: $this->templateRenderer->render(
                 base_path('stubs/module-generation/backend/list-item-data.stub'),
@@ -256,7 +257,7 @@ final readonly class ModuleScaffoldPlanner
             ),
         );
 
-        $files[] = new PlannedFile(
+        $plannedFiles[] = new PlannedFile(
             path: sprintf('%s/%s.php', $dataPath, $pageDataClass),
             contents: $this->templateRenderer->render(
                 base_path('stubs/module-generation/backend/page-data.stub'),
@@ -264,7 +265,7 @@ final readonly class ModuleScaffoldPlanner
             ),
         );
 
-        $files[] = new PlannedFile(
+        $plannedFiles[] = new PlannedFile(
             path: CrudResourceManifest::filePath($generateModuleInput->basePath, $generateModuleInput->moduleName, $pagePascalName),
             contents: $this->templateRenderer->render(
                 base_path('stubs/module-generation/backend/resource-manifest.stub'),
@@ -291,7 +292,7 @@ final readonly class ModuleScaffoldPlanner
             ),
         );
 
-        $files[] = new PlannedFile(
+        $plannedFiles[] = new PlannedFile(
             path: $routesPath.'/web.php',
             contents: $this->templateRenderer->render(
                 base_path('stubs/module-generation/backend/web-routes.stub'),
@@ -302,9 +303,9 @@ final readonly class ModuleScaffoldPlanner
 
     /**
      * @param  array<int, string>  $directories
-     * @param  array<int, PlannedFile>  $files
+     * @param  array<int, PlannedFile>  $plannedFiles
      */
-    private function appendCrudRoleGateScaffold(GenerateModuleInput $generateModuleInput, array &$directories, array &$files): void
+    private function appendCrudRoleGateScaffold(GenerateModuleInput $generateModuleInput, array &$directories, array &$plannedFiles): void
     {
         $moduleRootPath = $this->moduleRootPath($generateModuleInput);
         $routesPath = $moduleRootPath.'/Routes';
@@ -323,7 +324,7 @@ final readonly class ModuleScaffoldPlanner
                 : sprintf('in_array($user->role, [%s], true)', implode(', ', $allowedRoleCases)),
         ];
 
-        $files[] = new PlannedFile(
+        $plannedFiles[] = new PlannedFile(
             path: $routesPath.'/gates.php',
             contents: $this->templateRenderer->render(
                 base_path('stubs/module-generation/backend/gates.stub'),
@@ -334,9 +335,9 @@ final readonly class ModuleScaffoldPlanner
 
     /**
      * @param  array<int, string>  $directories
-     * @param  array<int, PlannedFile>  $files
+     * @param  array<int, PlannedFile>  $plannedFiles
      */
-    private function appendApiBackendScaffold(GenerateModuleInput $generateModuleInput, array &$directories, array &$files): void
+    private function appendApiBackendScaffold(GenerateModuleInput $generateModuleInput, array &$directories, array &$plannedFiles): void
     {
         $moduleRootPath = $this->moduleRootPath($generateModuleInput);
         $controllersPath = $moduleRootPath.'/Http/Controllers';
@@ -362,6 +363,7 @@ final readonly class ModuleScaffoldPlanner
             'pageCamelName' => $pageCamelName,
             'modelClass' => $modelClass,
             'modelVariable' => $modelVariable,
+            'modelPluralVariable' => $this->modelPluralVariableName($generateModuleInput->moduleName),
         ];
 
         $routeTokens = [
@@ -386,7 +388,7 @@ final readonly class ModuleScaffoldPlanner
             default => base_path('stubs/module-generation/backend/api-controller-no-resource.stub'),
         };
 
-        $files[] = new PlannedFile(
+        $plannedFiles[] = new PlannedFile(
             path: sprintf('%s/%sApiController.php', $controllersPath, $pagePascalName),
             contents: $this->templateRenderer->render(
                 $apiControllerStubPath,
@@ -394,7 +396,7 @@ final readonly class ModuleScaffoldPlanner
             ),
         );
 
-        $files[] = new PlannedFile(
+        $plannedFiles[] = new PlannedFile(
             path: $routesPath.'/api.php',
             contents: $this->templateRenderer->render(
                 base_path('stubs/module-generation/backend/api-routes.stub'),
@@ -403,7 +405,7 @@ final readonly class ModuleScaffoldPlanner
         );
 
         if ($generateModuleInput->generateApiResource) {
-            $files[] = new PlannedFile(
+            $plannedFiles[] = new PlannedFile(
                 path: sprintf('%s/%sResource.php', $resourcesPath, $pagePascalName),
                 contents: $this->templateRenderer->render(
                     base_path('stubs/module-generation/backend/resource.stub'),
@@ -415,9 +417,9 @@ final readonly class ModuleScaffoldPlanner
 
     /**
      * @param  array<int, string>  $directories
-     * @param  array<int, PlannedFile>  $files
+     * @param  array<int, PlannedFile>  $plannedFiles
      */
-    private function appendModelAndMigrationScaffold(GenerateModuleInput $generateModuleInput, array &$directories, array &$files): void
+    private function appendModelAndMigrationScaffold(GenerateModuleInput $generateModuleInput, array &$directories, array &$plannedFiles): void
     {
         $modelsPath = $generateModuleInput->basePath.'/app/Models';
         $migrationsPath = $generateModuleInput->basePath.'/database/migrations';
@@ -453,7 +455,7 @@ final readonly class ModuleScaffoldPlanner
         $modelFilePath = sprintf('%s/%s.php', $modelsPath, $modelClass);
 
         if (! $this->filesystem->exists($modelFilePath)) {
-            $files[] = new PlannedFile(
+            $plannedFiles[] = new PlannedFile(
                 path: $modelFilePath,
                 contents: $this->templateRenderer->render(
                     base_path('stubs/module-generation/backend/model.stub'),
@@ -466,7 +468,7 @@ final readonly class ModuleScaffoldPlanner
         $existingMigrationFiles = is_array($existingMigrationFiles) ? $existingMigrationFiles : [];
 
         if ($existingMigrationFiles === []) {
-            $files[] = new PlannedFile(
+            $plannedFiles[] = new PlannedFile(
                 path: sprintf('%s/%s', $migrationsPath, $migrationFileName),
                 contents: $this->templateRenderer->render(
                     base_path('stubs/module-generation/backend/migration.stub'),
@@ -478,24 +480,24 @@ final readonly class ModuleScaffoldPlanner
 
     /**
      * @param  array<int, string>  $directories
-     * @param  array<int, PlannedFile>  $files
+     * @param  array<int, PlannedFile>  $plannedFiles
      */
-    private function appendFrontendPageScaffold(GenerateModuleInput $generateModuleInput, array &$directories, array &$files): void
+    private function appendFrontendPageScaffold(GenerateModuleInput $generateModuleInput, array &$directories, array &$plannedFiles): void
     {
         if ($generateModuleInput->generateCrud) {
-            $this->appendFrontendCrudPageScaffold($generateModuleInput, $directories, $files);
+            $this->appendFrontendCrudPageScaffold($generateModuleInput, $directories, $plannedFiles);
 
             return;
         }
 
-        $this->appendFrontendSimplePageScaffold($generateModuleInput, $directories, $files);
+        $this->appendFrontendSimplePageScaffold($generateModuleInput, $directories, $plannedFiles);
     }
 
     /**
      * @param  array<int, string>  $directories
-     * @param  array<int, PlannedFile>  $files
+     * @param  array<int, PlannedFile>  $plannedFiles
      */
-    private function appendFrontendSimplePageScaffold(GenerateModuleInput $generateModuleInput, array &$directories, array &$files): void
+    private function appendFrontendSimplePageScaffold(GenerateModuleInput $generateModuleInput, array &$directories, array &$plannedFiles): void
     {
         $moduleFrontendRootPath = $this->moduleFrontendRootPath($generateModuleInput);
         $formsPath = $moduleFrontendRootPath.'/forms';
@@ -532,7 +534,7 @@ final readonly class ModuleScaffoldPlanner
             'pageKebabName' => $pageKebabName,
         ];
 
-        $files[] = new PlannedFile(
+        $plannedFiles[] = new PlannedFile(
             path: sprintf('%s/%s-form-schema.ts', $formsPath, $pageKebabName),
             contents: $this->templateRenderer->render(
                 base_path('stubs/module-generation/frontend/form-schema.stub'),
@@ -540,7 +542,7 @@ final readonly class ModuleScaffoldPlanner
             ),
         );
 
-        $files[] = new PlannedFile(
+        $plannedFiles[] = new PlannedFile(
             path: sprintf('%s/%s.vue', $pagesPath, $pagePascalName),
             contents: $this->templateRenderer->render(
                 base_path('stubs/module-generation/frontend/page.stub'),
@@ -548,7 +550,7 @@ final readonly class ModuleScaffoldPlanner
             ),
         );
 
-        $files[] = new PlannedFile(
+        $plannedFiles[] = new PlannedFile(
             path: sprintf('%s/%s.test.ts', $pageTestsPath, $pagePascalName),
             contents: $this->templateRenderer->render(
                 base_path('stubs/module-generation/frontend/page-test.stub'),
@@ -576,9 +578,9 @@ final readonly class ModuleScaffoldPlanner
 
     /**
      * @param  array<int, string>  $directories
-     * @param  array<int, PlannedFile>  $files
+     * @param  array<int, PlannedFile>  $plannedFiles
      */
-    private function appendFrontendCrudPageScaffold(GenerateModuleInput $generateModuleInput, array &$directories, array &$files): void
+    private function appendFrontendCrudPageScaffold(GenerateModuleInput $generateModuleInput, array &$directories, array &$plannedFiles): void
     {
         $moduleFrontendRootPath = $this->moduleFrontendRootPath($generateModuleInput);
         $crudResourceManifest = $this->crudResourceManifest($generateModuleInput);
@@ -634,7 +636,7 @@ final readonly class ModuleScaffoldPlanner
             'pageKebabName' => $pageKebabName,
         ];
 
-        $files[] = new PlannedFile(
+        $plannedFiles[] = new PlannedFile(
             path: sprintf('%s/%s-crud.ts', $contractsPath, $pageKebabName),
             contents: $this->templateRenderer->render(
                 base_path('stubs/module-generation/frontend/crud-contract.stub'),
@@ -650,7 +652,7 @@ final readonly class ModuleScaffoldPlanner
                 'dashboardNavRoles' => $this->dashboardNavRolesExpression($generateModuleInput->allowedRoles),
             ]);
 
-            $files[] = new PlannedFile(
+            $plannedFiles[] = new PlannedFile(
                 path: sprintf('%s/dashboard-nav.ts', $contractsPath),
                 contents: $this->templateRenderer->render(
                     base_path('stubs/module-generation/frontend/dashboard-nav.stub'),
@@ -659,7 +661,7 @@ final readonly class ModuleScaffoldPlanner
             );
         }
 
-        $files[] = new PlannedFile(
+        $plannedFiles[] = new PlannedFile(
             path: sprintf('%s/%s-form-schema.ts', $formsPath, $pageKebabName),
             contents: $this->templateRenderer->render(
                 base_path('stubs/module-generation/frontend/form-schema.stub'),
@@ -667,7 +669,7 @@ final readonly class ModuleScaffoldPlanner
             ),
         );
 
-        $files[] = new PlannedFile(
+        $plannedFiles[] = new PlannedFile(
             path: sprintf('%s/Table.vue', $componentsPath),
             contents: $this->templateRenderer->render(
                 base_path('stubs/module-generation/frontend/crud-table.stub'),
@@ -675,7 +677,7 @@ final readonly class ModuleScaffoldPlanner
             ),
         );
 
-        $files[] = new PlannedFile(
+        $plannedFiles[] = new PlannedFile(
             path: sprintf('%s/%sFormDialog.vue', $componentsPath, $pagePascalName),
             contents: $this->templateRenderer->render(
                 base_path('stubs/module-generation/frontend/crud-form-dialog.stub'),
@@ -683,7 +685,7 @@ final readonly class ModuleScaffoldPlanner
             ),
         );
 
-        $files[] = new PlannedFile(
+        $plannedFiles[] = new PlannedFile(
             path: sprintf('%s/%sDeleteDialog.vue', $componentsPath, $pagePascalName),
             contents: $this->templateRenderer->render(
                 base_path('stubs/module-generation/frontend/crud-delete-dialog.stub'),
@@ -691,7 +693,7 @@ final readonly class ModuleScaffoldPlanner
             ),
         );
 
-        $files[] = new PlannedFile(
+        $plannedFiles[] = new PlannedFile(
             path: sprintf('%s/%sDetailsDialog.vue', $componentsPath, $pagePascalName),
             contents: $this->templateRenderer->render(
                 base_path('stubs/module-generation/frontend/crud-details-dialog.stub'),
@@ -699,7 +701,7 @@ final readonly class ModuleScaffoldPlanner
             ),
         );
 
-        $files[] = new PlannedFile(
+        $plannedFiles[] = new PlannedFile(
             path: sprintf('%s/%s.vue', $pagesPath, $pagePascalName),
             contents: $this->templateRenderer->render(
                 base_path('stubs/module-generation/frontend/crud-page.stub'),
@@ -707,7 +709,7 @@ final readonly class ModuleScaffoldPlanner
             ),
         );
 
-        $files[] = new PlannedFile(
+        $plannedFiles[] = new PlannedFile(
             path: sprintf('%s/%s.test.ts', $pageTestsPath, $pagePascalName),
             contents: $this->templateRenderer->render(
                 base_path('stubs/module-generation/frontend/page-test.stub'),
@@ -718,9 +720,9 @@ final readonly class ModuleScaffoldPlanner
 
     /**
      * @param  array<int, string>  $directories
-     * @param  array<int, PlannedFile>  $files
+     * @param  array<int, PlannedFile>  $plannedFiles
      */
-    private function appendFeatureTestScaffold(GenerateModuleInput $generateModuleInput, array &$directories, array &$files): void
+    private function appendFeatureTestScaffold(GenerateModuleInput $generateModuleInput, array &$directories, array &$plannedFiles): void
     {
         $testsDirectory = $generateModuleInput->basePath.'/tests/Feature/'.$generateModuleInput->moduleName->path;
         $directories[] = $testsDirectory;
@@ -747,7 +749,7 @@ final readonly class ModuleScaffoldPlanner
             'allowedRoleFactoryState' => $this->allowedRoleFactoryState($generateModuleInput->allowedRoles),
         ];
 
-        $files[] = new PlannedFile(
+        $plannedFiles[] = new PlannedFile(
             path: sprintf('%s/%sPageTest.php', $testsDirectory, $generateModuleInput->pagePascalName),
             contents: $this->templateRenderer->render(
                 base_path('stubs/module-generation/tests/feature-page-test.stub'),
@@ -772,9 +774,9 @@ final readonly class ModuleScaffoldPlanner
 
     /**
      * @param  array<int, string>  $directories
-     * @param  array<int, PlannedFile>  $files
+     * @param  array<int, PlannedFile>  $plannedFiles
      */
-    private function appendApiFeatureTestScaffold(GenerateModuleInput $generateModuleInput, array &$directories, array &$files): void
+    private function appendApiFeatureTestScaffold(GenerateModuleInput $generateModuleInput, array &$directories, array &$plannedFiles): void
     {
         $testsDirectory = $generateModuleInput->basePath.'/tests/Feature/'.$generateModuleInput->moduleName->path;
         $directories[] = $testsDirectory;
@@ -819,7 +821,7 @@ final readonly class ModuleScaffoldPlanner
                 : '',
         ];
 
-        $files[] = new PlannedFile(
+        $plannedFiles[] = new PlannedFile(
             path: sprintf('%s/%sApiTest.php', $testsDirectory, $generateModuleInput->pagePascalName),
             contents: $this->templateRenderer->render(
                 base_path('stubs/module-generation/tests/feature-api-test.stub'),
@@ -876,6 +878,11 @@ final readonly class ModuleScaffoldPlanner
         return Str::camel($this->modelClassName($moduleName));
     }
 
+    private function modelPluralVariableName(ModuleName $moduleName): string
+    {
+        return Str::camel(Str::pluralStudly($this->modelClassName($moduleName)));
+    }
+
     private function pageDataClassName(GenerateModuleInput $generateModuleInput): string
     {
         return $this->modelClassName($generateModuleInput->moduleName).$generateModuleInput->pagePascalName.'PageData';
@@ -904,15 +911,15 @@ final readonly class ModuleScaffoldPlanner
     }
 
     /**
-     * @param  array<int, PlannedFile>  $files
+     * @param  array<int, PlannedFile>  $plannedFiles
      * @return list<PlannedFile>
      */
-    private function uniquePlannedFiles(array $files): array
+    private function uniquePlannedFiles(array $plannedFiles): array
     {
         $uniqueFiles = [];
 
-        foreach ($files as $file) {
-            $uniqueFiles[$file->path] = $file;
+        foreach ($plannedFiles as $plannedFile) {
+            $uniqueFiles[$plannedFile->path] = $plannedFile;
         }
 
         return array_values($uniqueFiles);
@@ -926,8 +933,8 @@ final readonly class ModuleScaffoldPlanner
     {
         $roleCaseLookup = [];
 
-        foreach (UserRole::cases() as $role) {
-            $roleCaseLookup[$role->value] = 'UserRole::'.$role->name;
+        foreach (UserRole::cases() as $userRole) {
+            $roleCaseLookup[$userRole->value] = 'UserRole::'.$userRole->name;
         }
 
         $cases = [];
@@ -949,8 +956,8 @@ final readonly class ModuleScaffoldPlanner
     {
         $roleCaseLookup = [];
 
-        foreach (UserRole::cases() as $role) {
-            $roleCaseLookup[$role->value] = 'UserRole.'.$role->name;
+        foreach (UserRole::cases() as $userRole) {
+            $roleCaseLookup[$userRole->value] = 'UserRole.'.$userRole->name;
         }
 
         $cases = [];
@@ -1048,9 +1055,9 @@ final readonly class ModuleScaffoldPlanner
     {
         $allowedRoleLookup = array_fill_keys($allowedRoles, true);
 
-        foreach (UserRole::cases() as $role) {
-            if (! isset($allowedRoleLookup[$role->value])) {
-                return 'UserRole::'.$role->name;
+        foreach (UserRole::cases() as $userRole) {
+            if (! isset($allowedRoleLookup[$userRole->value])) {
+                return 'UserRole::'.$userRole->name;
             }
         }
 

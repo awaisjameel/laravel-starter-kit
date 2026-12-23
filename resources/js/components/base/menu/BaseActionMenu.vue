@@ -27,7 +27,7 @@
         return action.disabled ?? false
     }
 
-    const handleAction = (action: DataTableRowAction<TRow>): void => {
+    const runAction = (action: DataTableRowAction<TRow>): void => {
         if (isDisabled(action)) {
             return
         }
@@ -57,7 +57,7 @@
                 :key="action.key"
                 :variant="action.destructive ? 'destructive' : 'default'"
                 :disabled="isDisabled(action)"
-                @click="handleAction(action)"
+                @click="runAction(action)"
             >
                 <component :is="action.icon" v-if="action.icon !== undefined" class="mr-2 size-4" />
                 {{ action.label }}

@@ -8,7 +8,7 @@
 
     const { form, fields, submit } = useSchemaResourceForm<DeleteAccountFormValues>(deleteAccountFormContract)
 
-    const closeModal = () => {
+    const closeDialog = () => {
         form.clearErrors()
         form.reset()
         isOpen.value = false
@@ -18,7 +18,7 @@
         submit(ProfileController.destroy(), {
             preserveScroll: true,
             onSuccess: () => {
-                closeModal()
+                closeDialog()
             },
             onError: () => {
                 form.reset('password')
@@ -60,7 +60,7 @@
                         :show-cancel="true"
                         cancel-label="Cancel"
                         @submit="deleteUser"
-                        @cancel="closeModal"
+                        @cancel="closeDialog"
                     />
                 </div>
             </BaseDialogBaseConfirmDialog>

@@ -61,7 +61,7 @@ Shared UI primitives must include baseline accessibility: visible focus states, 
     - `perPage: number`
     - `search?: string`
     - `sortBy?: string`
-    - `sortDirection?: 'asc' | 'desc'`
+    - `sortDirection?: SortDirectionValue`
 - Current allowed users `sortBy` values:
     - `name`
     - `email`

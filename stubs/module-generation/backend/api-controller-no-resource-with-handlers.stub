@@ -25,11 +25,11 @@ final class {{ pagePascalName }}ApiController extends Controller
     public function index(PaginationQueryRequest $paginationQueryRequest): JsonResponse
     {
         $paginator = $this->{{ modelVariable }}QueryHandler->index($paginationQueryRequest->toDto());
-        /** @var list<{{ modelClass }}> $models */
-        $models = $paginator->items();
+        /** @var list<{{ modelClass }}> ${{ modelPluralVariable }} */
+        ${{ modelPluralVariable }} = $paginator->items();
 
         return ApiResponder::payload([
-            'data' => array_map(fn ({{ modelClass }} $model): array => $this->serializeModel($model), $models),
+            'data' => array_map(fn ({{ modelClass }} ${{ modelVariable }}): array => $this->serialize{{ modelClass }}(${{ modelVariable }}), ${{ modelPluralVariable }}),
             'meta' => PaginationData::fromPaginator($paginator)->toArray(),
         ]);
     }
@@ -38,19 +38,19 @@ final class {{ pagePascalName }}ApiController extends Controller
     {
         ${{ modelVariable }} = $this->{{ modelVariable }}CommandHandler->create(${{ pageCamelName }}StoreRequest->toDto());
 
-        return ApiResponder::payload(['data' => $this->serializeModel(${{ modelVariable }})], 201);
+        return ApiResponder::payload(['data' => $this->serialize{{ modelClass }}(${{ modelVariable }})], 201);
     }
 
     public function show({{ modelClass }} ${{ modelVariable }}): JsonResponse
     {
-        return ApiResponder::payload(['data' => $this->serializeModel(${{ modelVariable }})]);
+        return ApiResponder::payload(['data' => $this->serialize{{ modelClass }}(${{ modelVariable }})]);
     }
 
     public function update({{ pagePascalName }}UpdateRequest ${{ pageCamelName }}UpdateRequest, {{ modelClass }} ${{ modelVariable }}): JsonResponse
     {
-        $model = $this->{{ modelVariable }}CommandHandler->update(${{ modelVariable }}, ${{ pageCamelName }}UpdateRequest->toDto());
+        ${{ modelVariable }} = $this->{{ modelVariable }}CommandHandler->update(${{ modelVariable }}, ${{ pageCamelName }}UpdateRequest->toDto());
 
-        return ApiResponder::payload(['data' => $this->serializeModel($model)]);
+        return ApiResponder::payload(['data' => $this->serialize{{ modelClass }}(${{ modelVariable }})]);
     }
 
     public function destroy({{ modelClass }} ${{ modelVariable }}): JsonResponse
@@ -63,13 +63,13 @@ final class {{ pagePascalName }}ApiController extends Controller
     /**
      * @return array{id: int, name: string, created_at: string|null, updated_at: string|null}
      */
-    private function serializeModel({{ modelClass }} $model): array
+    private function serialize{{ modelClass }}({{ modelClass }} ${{ modelVariable }}): array
     {
         return [
-            'id' => $model->id,
-            'name' => $model->name,
-            'created_at' => $model->created_at?->toISOString(),
-            'updated_at' => $model->updated_at?->toISOString(),
+            'id' => ${{ modelVariable }}->id,
+            'name' => ${{ modelVariable }}->name,
+            'created_at' => ${{ modelVariable }}->created_at?->toISOString(),
+            'updated_at' => ${{ modelVariable }}->updated_at?->toISOString(),
         ];
     }
 }

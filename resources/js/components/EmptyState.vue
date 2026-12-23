@@ -7,14 +7,14 @@
 
     const theme = appTheme
 
-    export interface EmptyStateProps {
+    interface Props {
         title?: string
         description?: string
         icon?: 'inbox' | 'search' | 'folder' | 'question'
         actionText?: string
     }
 
-    withDefaults(defineProps<EmptyStateProps>(), {
+    withDefaults(defineProps<Props>(), {
         title: 'No data found',
         description: 'There are no items to display.',
         icon: 'inbox'
@@ -29,7 +29,7 @@
         search: IconLucideSearch,
         folder: IconLucideFolderOpen,
         question: IconLucideFileQuestionMark
-    } satisfies Record<NonNullable<EmptyStateProps['icon']>, Component>
+    } satisfies Record<NonNullable<Props['icon']>, Component>
 </script>
 
 <template>

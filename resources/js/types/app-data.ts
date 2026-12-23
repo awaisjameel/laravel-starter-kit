@@ -5,12 +5,6 @@ export enum Appearance {
 export type ConfirmPasswordData = {
     password: string
 }
-export type CreateUserData = {
-    name: string
-    email: string
-    role: UserRole
-    password: string
-}
 export type CursorPaginatedDataCollection<TKey, TValue> = CursorPaginator<TKey, TValue>
 export type CursorPaginator<TKey, TValue> = {
     data: TKey extends string ? Record<TKey, TValue> : TValue[]
@@ -136,11 +130,11 @@ export enum SortDirection {
     Asc = 'asc',
     Desc = 'desc'
 }
-export type UpdateUserData = {
+export type UserCreateData = {
     name: string
     email: string
     role: UserRole
-    password: string | null
+    password: string
 }
 export type UserIndexData = {
     page: number
@@ -167,6 +161,12 @@ export enum UserSortBy {
     Email = 'email',
     Role = 'role',
     CreatedAt = 'created_at'
+}
+export type UserUpdateData = {
+    name: string
+    email: string
+    role: UserRole
+    password: string | null
 }
 export type UserViewData = {
     id: number

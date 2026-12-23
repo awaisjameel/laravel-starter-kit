@@ -34,15 +34,15 @@ final class UserManagementBroadcastNotification extends Notification implements 
      */
     public static function fromMutationContext(MutationContext $mutationContext): self
     {
-        $actor = $mutationContext->actor;
-        $target = $mutationContext->target;
+        $actorUserViewData = $mutationContext->actor;
+        $targetUserViewData = $mutationContext->target;
 
         return new self(
             usersRealtimeAction: UsersRealtimeAction::from($mutationContext->action),
-            actorUserId: $actor->id,
-            actorName: $actor->name,
-            targetUserId: $target?->id,
-            targetLabel: $target->name ?? 'a user',
+            actorUserId: $actorUserViewData->id,
+            actorName: $actorUserViewData->name,
+            targetUserId: $targetUserViewData?->id,
+            targetLabel: $targetUserViewData->name ?? 'a user',
             occurredAt: $mutationContext->occurredAt(),
         );
     }

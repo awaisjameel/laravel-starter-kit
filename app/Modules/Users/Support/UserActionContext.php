@@ -14,14 +14,14 @@ use Illuminate\Http\Request;
 final readonly class UserActionContext
 {
     public function __construct(
-        public User $actor,
+        public User $actorUser,
         public MutationMetadata $metadata,
     ) {}
 
     public static function fromRequest(Request $request): self
     {
         return new self(
-            actor: RequestActor::from($request),
+            actorUser: RequestActor::from($request),
             metadata: MutationMetadata::fromRequest($request),
         );
     }
@@ -34,7 +34,7 @@ final readonly class UserActionContext
     {
         return new MutationContext(
             action: $action,
-            actor: $this->actor->toViewData(),
+            actor: $this->actorUser->toViewData(),
             target: $user?->toViewData(),
             metadata: $this->metadata,
             changes: $changes,

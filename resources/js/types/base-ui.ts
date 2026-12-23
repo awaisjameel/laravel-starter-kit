@@ -1,3 +1,4 @@
+import type { SortDirection } from '@/types/app-data'
 import type { Component } from 'vue'
 
 // The toast palette lives with the rest of the visual contract; re-exported here so
@@ -36,14 +37,14 @@ export interface FormSectionSchema<TForm extends object = Record<string, unknown
     fields: Array<FormFieldSchema<TForm>>
 }
 
-export type SortDirection = 'asc' | 'desc'
+export type SortDirectionValue = `${SortDirection}`
 
 export interface ServerTableQuery<TSort extends string = string> {
     page: number
     perPage: number
     search?: string
     sortBy?: TSort
-    sortDirection?: SortDirection
+    sortDirection?: SortDirectionValue
 }
 
 export interface DataTableColumn<TData, TSort extends string = string> {

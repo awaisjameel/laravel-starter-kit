@@ -1,13 +1,13 @@
 <script setup lang="ts">
     const theme = appTheme
 
-    export interface LoadingOverlayProps {
+    interface Props {
         loading?: boolean
         text?: string
         fullscreen?: boolean
     }
 
-    withDefaults(defineProps<LoadingOverlayProps>(), {
+    withDefaults(defineProps<Props>(), {
         loading: true,
         text: 'Loading...',
         fullscreen: false

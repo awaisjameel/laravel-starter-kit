@@ -1,13 +1,13 @@
 <script setup lang="ts">
     import type { UserViewData } from '@/types/app-data'
-    import type { DataTableColumn, DataTableRowAction, MobileCardField } from '@/types/base-ui'
+    import type { DataTableColumn, DataTableRowAction, MobileCardField, SortDirectionValue } from '@/types/base-ui'
     import type { UserSortColumn } from '../contracts/types'
 
     interface Props {
         currentUserId: number
         users: UserViewData[]
         sortBy?: UserSortColumn
-        sortDirection?: 'asc' | 'desc'
+        sortDirection?: SortDirectionValue
     }
 
     const props = defineProps<Props>()
@@ -94,7 +94,7 @@
             actions: Array<DataTableRowAction<UserViewData>>
             emptyMessage: string
             sortBy?: UserSortColumn
-            sortDirection?: 'asc' | 'desc'
+            sortDirection?: SortDirectionValue
         } = {
             rows: props.users,
             columns,

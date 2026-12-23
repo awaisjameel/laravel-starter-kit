@@ -14,7 +14,7 @@
 
     const { form, submit } = useResourceForm({})
 
-    const handleConfirm = () => {
+    const deleteUser = (): void => {
         submit(UserController.destroy({ user: props.user.id }), {
             onSuccess: () => {
                 emit('deleted')
@@ -31,7 +31,7 @@
         description="Are you sure you want to delete this user? This action cannot be undone."
         confirm-label="Delete User"
         :processing="form.processing"
-        @confirm="handleConfirm"
+        @confirm="deleteUser"
         @update:open="emit('update:open', $event)"
     >
         <div class="py-4">

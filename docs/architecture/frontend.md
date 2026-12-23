@@ -65,13 +65,22 @@ Read before adding or moving frontend source, changing TypeScript declarations, 
     - no `fetch(...)` calls inside feature page files
     - no `as unknown as Record<string, unknown>`
     - no explicit any type (`@typescript-eslint/no-explicit-any`)
+    - [naming](#naming) (`@typescript-eslint/naming-convention` and restricted syntax)
 - Restricted imports use `@typescript-eslint/no-restricted-imports` with `allowTypeImports: true`. Auto-import only provides runtime values, so `import type { ... }` from a restricted path stays legal everywhere.
 - Three scopes are deliberately exempt from the auto-import restriction:
     - files inside the auto-imported directories themselves (`autoImportSourceGlobs`), which wire up their own siblings with explicit imports instead of relying on auto-import resolving back into the directory being scanned
     - test files, which must be able to name real components and module namespaces for mounting and spying
-    - UI primitives, which keep explicit imports because the shadcn-vue CLI regenerates them, while receiving all other lint and type checks
+    - UI primitives, which keep explicit imports because the shadcn-vue CLI regenerates them, while receiving all lint and type checks other than [naming](#naming)
 - Feature-module source and test files still enforce the cross-module boundary rule.
 - How the ESLint configuration itself is composed is recorded in [stack](stack.md#other-pins).
+
+## Naming
+
+- Values, functions, and composables use `camelCase`; components and types use `PascalCase`; type parameters start with `T`; module-level constants may use `UPPER_CASE`.
+- Name a handler after what it does (`openEditUserDialog`, `submitForm`), never `handleX` or `onX`. `on*` is reserved for callback options and props.
+- A component that declares its own props interface calls it `Props`.
+- Name a value after the DTO it holds: a `UserViewData` is `user` or a qualified name such as `selectedUser`. Generic table contracts say `row`. This one is a review rule; ESLint enforces the others, except in the vendored `components/ui`, whose names come from upstream.
+- The string values of a generated enum get their own type name, derived from the enum: `` UserSortColumn = `${UserSortBy}` ``, `` SortDirectionValue = `${SortDirection}` ``. Never reuse the enum's name for it.
 
 ## Navigation And Breadcrumbs
 

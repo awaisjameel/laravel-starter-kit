@@ -8,7 +8,7 @@
     const settingsProfileHref = appRoutes.settings.profile.edit.url()
     const logoutHref = authRoutes.logout.url()
 
-    const handleLogout = () => {
+    const clearPrefetchCache = () => {
         router.flushAll()
     }
 
@@ -32,7 +32,7 @@
     </UiDropdownMenuGroup>
     <UiDropdownMenuSeparator />
     <UiDropdownMenuItem :as-child="true">
-        <Link class="block w-full" method="post" :href="logoutHref" @click="handleLogout" as="button">
+        <Link class="block w-full" method="post" :href="logoutHref" @click="clearPrefetchCache" as="button">
             <IconLucideLogOut class="mr-2 size-4" />
             Log out
         </Link>

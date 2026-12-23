@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Enums\UserRole;
 use App\Models\User;
-use App\Modules\Users\Data\CreateUserData;
+use App\Modules\Users\Data\UserCreateData;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -18,14 +18,14 @@ return new class extends Migration
             return;
         }
 
-        $usersDataList = [
-            new CreateUserData(
+        $userCreateDataList = [
+            new UserCreateData(
                 name: 'Admin',
                 email: 'admin@app.com',
                 role: UserRole::Admin,
                 password: 'Admin123!@#',
             ),
-            new CreateUserData(
+            new UserCreateData(
                 name: 'User',
                 email: 'user@app.com',
                 role: UserRole::User,
@@ -33,12 +33,12 @@ return new class extends Migration
             ),
         ];
 
-        foreach ($usersDataList as $userDataList) {
+        foreach ($userCreateDataList as $userCreateData) {
             User::updateOrCreate(
-                ['email' => $userDataList->email],
+                ['email' => $userCreateData->email],
                 [
-                    ...$userDataList->transform(),
-                    'email_verified_at' => $userDataList->role === UserRole::Admin ? CarbonImmutable::now() : null,
+                    ...$userCreateData->transform(),
+                    'email_verified_at' => $userCreateData->role === UserRole::Admin ? CarbonImmutable::now() : null,
                 ]
             );
         }
