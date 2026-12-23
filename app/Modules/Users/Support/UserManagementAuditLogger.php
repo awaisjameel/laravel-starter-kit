@@ -15,16 +15,16 @@ final class UserManagementAuditLogger
      */
     public static function log(MutationContext $mutationContext): void
     {
-        $actor = $mutationContext->actor;
-        $target = $mutationContext->target;
+        $actorUserViewData = $mutationContext->actor;
+        $targetUserViewData = $mutationContext->target;
 
         Log::channel('audit')->info('audit.user_management', [
             'action' => $mutationContext->action,
-            'actor_id' => $actor->id,
-            'actor_email' => $actor->email,
-            'target_id' => $target?->id,
-            'target_email' => $target?->email,
-            'target_role' => $target?->role->value,
+            'actor_id' => $actorUserViewData->id,
+            'actor_email' => $actorUserViewData->email,
+            'target_id' => $targetUserViewData?->id,
+            'target_email' => $targetUserViewData?->email,
+            'target_role' => $targetUserViewData?->role->value,
             'changes' => $mutationContext->changes,
             'ip_address' => $mutationContext->ipAddress(),
             'user_agent' => $mutationContext->userAgent(),

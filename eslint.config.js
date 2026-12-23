@@ -36,7 +36,38 @@ const baseRestrictedSyntaxSelectors = [
     }
 ]
 
-const buildRestrictedSyntaxRule = (extraSelectors = []) => ['error', ...baseRestrictedSyntaxSelectors, ...extraSelectors]
+const namingSyntaxSelectors = [
+    {
+        selector:
+            ':matches(VariableDeclarator[id.name=/^(handle|on)[A-Z]/][init.type=/^(ArrowFunction|Function)Expression$/], FunctionDeclaration[id.name=/^(handle|on)[A-Z]/])',
+        message: 'Name a handler after what it does (`openEditDialog`, `submitForm`). `on*` is reserved for callback options and props.'
+    },
+    {
+        selector: 'TSInterfaceDeclaration[id.name=/.Props$/]',
+        message: 'Name the local props interface of a component `Props`.'
+    }
+]
+
+// Keys of objects and types are left out,
+// because backend contracts, HTTP headers, and library options decide them.
+const namingConventionConfig = {
+    files: ['resources/js/**/*.{ts,vue}'],
+    ignores: ['resources/js/components/ui/**'],
+    rules: {
+        '@typescript-eslint/naming-convention': [
+            'error',
+            { selector: 'default', format: ['camelCase'], leadingUnderscore: 'allow' },
+            // Components are values with a PascalCase name.
+            { selector: ['variable', 'parameter', 'import'], format: ['camelCase', 'PascalCase'], leadingUnderscore: 'allow' },
+            { selector: 'variable', modifiers: ['const', 'global'], format: ['camelCase', 'PascalCase', 'UPPER_CASE'] },
+            { selector: 'typeLike', format: ['PascalCase'] },
+            { selector: 'typeParameter', format: ['PascalCase'], prefix: ['T'] },
+            { selector: ['objectLiteralProperty', 'objectLiteralMethod', 'typeProperty', 'enumMember'], format: null }
+        ]
+    }
+}
+
+const buildRestrictedSyntaxRule = (extraSelectors = []) => ['error', ...baseRestrictedSyntaxSelectors, ...namingSyntaxSelectors, ...extraSelectors]
 
 // The `@typescript-eslint` variant is what understands `allowTypeImports`, so a
 // shared layer can keep exporting types that consumers import explicitly while
@@ -135,7 +166,7 @@ export default defineConfig(
         languageOptions: {
             parser: vueParser,
             parserOptions: {
-                parser: { js: 'espree', jsx: 'espree', ts: tseslint.parser, tsx: tseslint.parser },
+                parser: tseslint.parser,
                 ecmaVersion: 2024,
                 ecmaFeatures: { jsx: false },
                 extraFileExtensions: ['.vue']
@@ -175,12 +206,15 @@ export default defineConfig(
     ...moduleAutoImportSourceBoundaryConfigs,
     testFileConfig,
     ...moduleTestBoundaryConfigs,
+    namingConventionConfig,
     {
         // Vendored primitives keep explicit imports instead of auto-import, because the
         // shadcn-vue CLI regenerates them and would drop anything auto-import supplies.
-        // Every other rule, including unused-variable detection, applies unchanged.
+        // Its names are upstream's too. Every other rule, including unused-variable detection,
+        // applies unchanged.
         files: ['resources/js/components/ui/**/*.{ts,vue}'],
         rules: {
+            'no-restricted-syntax': ['error', ...baseRestrictedSyntaxSelectors],
             '@typescript-eslint/no-restricted-imports': 'off'
         }
     },

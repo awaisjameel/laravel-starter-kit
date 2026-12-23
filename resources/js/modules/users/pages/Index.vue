@@ -1,6 +1,7 @@
 <script setup lang="ts">
     import UserController from '@/actions/App/Modules/Users/Http/Controllers/UserController'
     import { SortDirection, UserSortBy, type UsersIndexPageData, type UserViewData } from '@/types/app-data'
+    import type { SortDirectionValue } from '@/types/base-ui'
     import IconLucidePlus from '~icons/lucide/plus'
     import { useUsersIndexRealtime } from '../contracts/realtime'
     import type { UserSortColumn } from '../contracts/types'
@@ -17,7 +18,7 @@
     const breadcrumbs = buildUsersBreadcrumbs()
 
     const isUserDialogOpen = ref(false)
-    const isDeleteDialogOpen = ref(false)
+    const isDeleteUserDialogOpen = ref(false)
     const selectedUser = ref<UserViewData | null>(null)
     const userDialogMode = ref<'create' | 'edit'>('create')
 
@@ -53,7 +54,7 @@
     const { activeCollaboratorCount } = useUsersIndexRealtime({
         currentUserId,
         onListChanged: () => {
-            if (!isUserDialogOpen.value && !isDeleteDialogOpen.value) {
+            if (!isUserDialogOpen.value && !isDeleteUserDialogOpen.value) {
                 router.reload({
                     only: ['items', 'pagination']
                 })
@@ -66,7 +67,7 @@
             users: UserViewData[]
             currentUserId: number
             sortBy?: UserSortColumn
-            sortDirection?: 'asc' | 'desc'
+            sortDirection?: SortDirectionValue
         } = {
             users: props.items,
             currentUserId: currentUserId.value
@@ -89,23 +90,23 @@
         isUserDialogOpen.value = true
     }
 
-    const onEditUser = (user: UserViewData): void => {
+    const openEditUserDialog = (user: UserViewData): void => {
         selectedUser.value = user
         userDialogMode.value = 'edit'
         isUserDialogOpen.value = true
     }
 
-    const onUserSaved = (): void => {
+    const closeUserDialog = (): void => {
         isUserDialogOpen.value = false
     }
 
-    const onDeleteUser = (user: UserViewData): void => {
+    const openDeleteUserDialog = (user: UserViewData): void => {
         selectedUser.value = user
-        isDeleteDialogOpen.value = true
+        isDeleteUserDialogOpen.value = true
     }
 
-    const onUserDeleted = (): void => {
-        isDeleteDialogOpen.value = false
+    const closeDeleteUserDialog = (): void => {
+        isDeleteUserDialogOpen.value = false
     }
 </script>
 
@@ -130,7 +131,7 @@
                     @update:per-page="setPerPage($event)"
                 />
 
-                <UsersTable v-bind="usersTableProps" @edit="onEditUser" @delete="onDeleteUser" @sort="setSort($event)" />
+                <UsersTable v-bind="usersTableProps" @edit="openEditUserDialog" @delete="openDeleteUserDialog" @sort="setSort($event)" />
 
                 <BaseTableBaseDataTablePagination
                     :current-page="props.pagination.current_page"
@@ -147,16 +148,16 @@
                 :mode="userDialogMode"
                 :user="selectedUser"
                 @update:open="isUserDialogOpen = $event"
-                @created="onUserSaved"
-                @updated="onUserSaved"
+                @created="closeUserDialog"
+                @updated="closeUserDialog"
             />
 
             <UsersDeleteUserDialog
-                v-if="isDeleteDialogOpen && selectedUser"
-                :open="isDeleteDialogOpen"
+                v-if="isDeleteUserDialogOpen && selectedUser"
+                :open="isDeleteUserDialogOpen"
                 :user="selectedUser"
-                @update:open="isDeleteDialogOpen = $event"
-                @deleted="onUserDeleted"
+                @update:open="isDeleteUserDialogOpen = $event"
+                @deleted="closeDeleteUserDialog"
             />
         </div>
     </AppLayout>

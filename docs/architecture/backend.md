@@ -116,12 +116,14 @@ Read before changing application bootstrapping, modules, module discovery, owner
 ## DTOs, Enums, And Naming
 
 - Naming must stay explicit and predictable.
-- Name everything that holds an Eloquent model after that model, in application code, tests, and stubs:
-    - Variables, parameters, properties, and Pest fixtures use the model name (`$user`) or a qualified name ending in it (`$adminUser`, `$targetUser`), never only a role or a generic word (`$admin`, `$target`, `$model`). A value typed as the base `Model` is `$model`.
-    - Lists and collections use the plural (`$users`, `$adminUsers`), optionally followed by their key (`$usersByRole`).
+- Name every value after the class it holds, in application code, tests, and stubs:
+    - Variables, parameters, and Pest fixtures that hold an Eloquent model or an `App` class use the class name (`$user`, `$userRole`, `$userIndexData`) or a qualified name ending in it (`$adminUser`, `$targetUser`), never only a role or a generic word (`$admin`, `$target`, `$model`, `$input`). A value typed as the base `Model` is `$model`.
+    - Lists and collections use the plural (`$users`, `$plannedFiles`), optionally followed by their key (`$usersByRole`). A list of a class without a plural, such as a `Data` class, is not checked: call it `$userCreateDataList`.
+    - Properties and promoted constructor parameters follow this only for models. Other property names are payload and constructor contracts (`role`, `pagination`).
     - Functions and non-public methods that return a model include its name (`adminUser()`), and never call a specific model `Model` (`serializeBilling()`, not `serializeModel()`). Public methods are named after what they do.
-    - Overrides keep the parameter names of the method they override, and a union of several models may use a role name.
-    - `tests/Support/PHPStan/ModelNamingRule.php` enforces this in `composer analyse`. It reads inferred types, so it does not see a type given only by an inline `@var` on an untyped value.
+    - Overrides keep the parameter names of the method they override, and a union of several classes may use a role name.
+    - `tests/Support/PHPStan/TypeNamingRule.php` enforces this in `composer analyse`. It reads inferred types, so it does not see a type given only by an inline `@var` on an untyped value, and it does not check framework classes.
+- A class ends with the suffix of its layer (`Http/Requests` → `Request`, `Data` → `Data`), and a request shares its stem with the DTO it hydrates. CRUD classes put the resource before the action: `UserCreateRequest` hydrates `UserCreateData`. `tests/Unit/ArchitectureTest.php` enforces the suffixes and the word order.
 - Use DTOs and enums instead of untyped arrays or bounded strings whenever data crosses layers.
 - Prefer Spatie Data classes for payload/query/page contracts.
 - DTOs crossing the backend/frontend boundary must remain globally unique and module-prefixed when generated CRUD naming applies:

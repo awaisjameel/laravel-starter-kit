@@ -29,7 +29,10 @@ it.each([
         '@typescript-eslint/no-restricted-imports'
     ],
     ['manual auto-imports', 'export { usePage } from "@inertiajs/vue3"', 'LintFixture.ts', '@typescript-eslint/no-restricted-imports'],
-    ['direct page requests', 'fetch("/api/v1/me")', 'LintFixture.ts', 'no-restricted-syntax']
+    ['direct page requests', 'fetch("/api/v1/me")', 'LintFixture.ts', 'no-restricted-syntax'],
+    ['handlers named after the event', 'export const handleClick = () => undefined', 'LintFixture.ts', 'no-restricted-syntax'],
+    ['snake case values', 'export const user_name = "Alice"', 'LintFixture.ts', '@typescript-eslint/naming-convention'],
+    ['type parameters without a T prefix', 'export type Boxed<Value> = Value[]', 'LintFixture.ts', '@typescript-eslint/naming-convention']
 ])('rejects %s', async (_description, code, filename, rule) => {
     const results = await eslint.lintText(code, { filePath: `resources/js/modules/users/pages/${filename}` })
 

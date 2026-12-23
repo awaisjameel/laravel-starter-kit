@@ -32,7 +32,7 @@
         if (!isChoiceDisabled.value) emit('update:modelValue', value)
     }
 
-    const onFileChange = (event: Event): void => {
+    const updateFiles = (event: Event): void => {
         const target = event.target
 
         if (!(target instanceof HTMLInputElement)) {
@@ -54,7 +54,7 @@
         updateValue(files.item(0))
     }
 
-    const onMultiSelectChange = (event: Event): void => {
+    const updateSelectedOptions = (event: Event): void => {
         const target = event.target
 
         if (!(target instanceof HTMLSelectElement)) {
@@ -124,7 +124,7 @@
             multiple
             :disabled="isChoiceDisabled"
             :class="[theme.field.control, theme.field.multiselect]"
-            @change="onMultiSelectChange"
+            @change="updateSelectedOptions"
         >
             <option
                 v-for="option in resolvedOptions"
@@ -145,7 +145,7 @@
             :accept="props.field.accept"
             :multiple="props.field.multiple"
             :disabled="isChoiceDisabled"
-            @change="onFileChange"
+            @change="updateFiles"
         />
 
         <div v-else-if="props.field.type === 'checkbox'" class="flex items-center gap-2">

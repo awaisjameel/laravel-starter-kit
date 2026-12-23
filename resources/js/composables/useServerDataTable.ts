@@ -1,4 +1,4 @@
-import type { ServerTableQuery, SortDirection } from '@/types/base-ui'
+import type { ServerTableQuery, SortDirectionValue } from '@/types/base-ui'
 import type { QueryParams, RouteDefinition } from '@/wayfinder'
 import { tryOnScopeDispose, useDebounceFn } from '@vueuse/core'
 import type { MaybeRefOrGetter, UnwrapRef } from 'vue'
@@ -14,7 +14,7 @@ interface ResolveServerTableInitialQueryOptions<TSort extends string> {
     fallback: ServerTableQuery<TSort>
     allowedSortBy?: readonly TSort[]
     defaultSortBy?: TSort
-    defaultSortDirection?: SortDirection
+    defaultSortDirection?: SortDirectionValue
 }
 
 const DEFAULT_DEBOUNCE = 300
@@ -42,7 +42,7 @@ const parseSearchValue = (rawValue: string | null): string | undefined => {
     return trimmed === '' ? undefined : trimmed
 }
 
-const parseSortDirection = (rawValue: string | null): SortDirection | undefined => {
+const parseSortDirection = (rawValue: string | null): SortDirectionValue | undefined => {
     if (rawValue === 'asc' || rawValue === 'desc') {
         return rawValue
     }
@@ -55,7 +55,7 @@ const buildServerTableQuery = <TSort extends string>(query: {
     perPage: number
     search?: string
     sortBy?: TSort
-    sortDirection?: SortDirection
+    sortDirection?: SortDirectionValue
 }): ServerTableQuery<TSort> => {
     const resolved: ServerTableQuery<TSort> = {
         page: query.page,
@@ -224,7 +224,7 @@ export function useServerDataTable<TSort extends string>(options: ServerDataTabl
         visit()
     }
 
-    const setSortDirection = (direction: SortDirection) => {
+    const setSortDirection = (direction: SortDirectionValue) => {
         query.value.sortDirection = direction
         query.value.page = 1
         visit()

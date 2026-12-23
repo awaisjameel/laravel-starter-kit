@@ -7,13 +7,13 @@ namespace App\Modules\Users\Http\Requests;
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Modules\Shared\Http\Requests\DataFormRequest;
-use App\Modules\Users\Data\CreateUserData;
+use App\Modules\Users\Data\UserCreateData;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rules\Enum;
 use Illuminate\Validation\Rules\Password;
 
 /**
- * @extends DataFormRequest<CreateUserData>
+ * @extends DataFormRequest<UserCreateData>
  */
 final class UserCreateRequest extends DataFormRequest
 {
@@ -37,6 +37,6 @@ final class UserCreateRequest extends DataFormRequest
 
     protected function dataClass(): string
     {
-        return CreateUserData::class;
+        return UserCreateData::class;
     }
 }

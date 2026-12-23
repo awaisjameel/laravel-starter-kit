@@ -39,11 +39,11 @@ use PHPStan\Type\TypeCombinator;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Names must say which Eloquent model a value holds: `$user` or `$adminUser`, never `$admin` or `$model`.
+ * Names must say which model or application class a value holds: `$user` or `$adminUser`, never `$admin` or `$model`.
  *
  * @implements Rule<Node>
  */
-final readonly class ModelNamingRule implements Rule
+final readonly class TypeNamingRule implements Rule
 {
     public function __construct(private ReflectionProvider $reflectionProvider) {}
 
@@ -118,7 +118,7 @@ final readonly class ModelNamingRule implements Rule
             $type = $scope->getClassReflection()?->getNativeProperty($name)->getReadableType();
 
             if ($type instanceof Type) {
-                $errors = [...$errors, ...$this->valueErrors('property', $name, $type, $propertyItem)];
+                $errors = [...$errors, ...$this->valueErrors('property', $name, $type, $propertyItem, modelsOnly: true)];
             }
         }
 
@@ -201,11 +201,13 @@ final readonly class ModelNamingRule implements Rule
 
         foreach ($parametersAcceptor->getParameters() as $index => $parameterReflection) {
             if (! in_array($parameterReflection->getName(), $inheritedNames, true)) {
+                $parameter = $functionLike->getParams()[$index] ?? null;
                 $errors = [...$errors, ...$this->valueErrors(
                     'parameter',
                     $parameterReflection->getName(),
                     $this->parameterType($parameterReflection),
-                    $functionLike->getParams()[$index] ?? $functionLike,
+                    $parameter ?? $functionLike,
+                    modelsOnly: $parameter?->isPromoted() === true,
                 )];
             }
         }
@@ -226,11 +228,11 @@ final readonly class ModelNamingRule implements Rule
     private function helperErrors(Identifier $identifier, ParametersAcceptor $parametersAcceptor): array
     {
         $name = $identifier->toString();
-        $modelNames = [$this->heldModelName($parametersAcceptor->getReturnType())];
+        $modelNames = [$this->heldTypeName($parametersAcceptor->getReturnType(), modelsOnly: true)];
 
         if (preg_match('/Model(?![a-z])/', ucfirst($name)) === 1) {
             foreach ($parametersAcceptor->getParameters() as $parameterReflection) {
-                $modelNames[] = $this->heldModelName($this->parameterType($parameterReflection));
+                $modelNames[] = $this->heldTypeName($this->parameterType($parameterReflection), modelsOnly: true);
             }
         }
 
@@ -244,62 +246,71 @@ final readonly class ModelNamingRule implements Rule
     }
 
     /**
+     * Properties hold only models to this, because the names of other properties are payload and constructor contracts.
+     *
      * @return list<IdentifierRuleError>
      */
-    private function valueErrors(string $kind, string $name, Type $type, Node $node): array
+    private function valueErrors(string $kind, string $name, Type $type, Node $node, bool $modelsOnly = false): array
     {
-        $modelName = $this->heldModelName($type);
+        $typeName = $this->heldTypeName($type, $modelsOnly);
 
-        if ($modelName === null) {
+        if ($typeName === null) {
             return [];
         }
 
         // Keyed groups may name their key, such as `$usersByRole`.
-        $suffix = $this->isModelList($type) ? '(?:By[A-Z]\w*)?' : '';
+        $suffix = $this->isList($type) ? '(?:By[A-Z]\w*)?' : '';
 
-        if (preg_match(sprintf('/^(?:\w*%1$s|(?i:%1$s))%2$s$/', $modelName, $suffix), $name) === 1) {
+        if (preg_match(sprintf('/^(?:\w*%1$s|(?i:%1$s))%2$s$/', $typeName, $suffix), $name) === 1) {
             return [];
         }
 
-        return [$this->error(sprintf('Name %s $%s after the model it holds: $%s, or a qualified name ending in "%s".', $kind, $name, Str::camel($modelName), $modelName), $kind, $node)];
+        return [$this->error(sprintf('Name %s $%s after the type it holds: $%s, or a qualified name ending in "%s".', $kind, $name, Str::camel($typeName), $typeName), $kind, $node)];
     }
 
     /**
-     * The model name that a value of this type must carry, plural for a list or collection of models.
+     * The class name that a value of this type must carry, plural for a list or collection.
      */
-    private function heldModelName(Type $type): ?string
+    private function heldTypeName(Type $type, bool $modelsOnly): ?string
     {
-        if (! $this->isModelList($type)) {
-            return $this->modelName($type);
+        if (! $this->isList($type)) {
+            return $this->typeName($type, $modelsOnly);
         }
 
-        $modelName = $this->modelName(TypeCombinator::removeFalsey($type)->getIterableValueType());
+        $typeName = $this->typeName(TypeCombinator::removeFalsey($type)->getIterableValueType(), $modelsOnly);
+        $pluralName = $typeName === null ? null : Str::pluralStudly($typeName);
 
-        return $modelName === null ? null : Str::pluralStudly($modelName);
+        // A name without a plural, such as a `Data` class, would make a list read like a single value.
+        return $pluralName === $typeName ? null : $pluralName;
     }
 
-    private function isModelList(Type $type): bool
+    private function isList(Type $type): bool
     {
         $type = TypeCombinator::removeFalsey($type);
 
         return $type->isArray()->yes() || new ObjectType(Enumerable::class)->isSuperTypeOf($type)->yes();
     }
 
-    private function modelName(Type $type): ?string
+    private function typeName(Type $type, bool $modelsOnly): ?string
     {
         $type = TypeCombinator::removeFalsey($type);
         $classNames = $type->getObjectClassNames();
 
-        // A union of models has no single type to be named after.
-        return count($classNames) === 1 && new ObjectType(Model::class)->isSuperTypeOf($type)->yes()
-            ? class_basename($classNames[0])
-            : null;
+        // A union of classes has no single type to be named after.
+        if (count($classNames) !== 1) {
+            return null;
+        }
+
+        $isNamedAfterType = new ObjectType(Model::class)->isSuperTypeOf($type)->yes()
+            || (! $modelsOnly && str_starts_with($classNames[0], 'App\\'));
+
+        return $isNamedAfterType ? class_basename($classNames[0]) : null;
     }
 
     private function error(string $message, string $kind, Node $node): IdentifierRuleError
     {
         return RuleErrorBuilder::message($message)
-            ->identifier('modelNaming.'.$kind)
+            ->identifier('typeNaming.'.$kind)
             ->line($node->getStartLine())
             ->build();
     }

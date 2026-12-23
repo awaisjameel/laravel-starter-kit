@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Process;
 
-test('model names must match the model they hold', function (): void {
-    $directory = $this->temporaryDirectoryPath('model-naming');
+test('names must match the model or application class they hold', function (): void {
+    $directory = $this->temporaryDirectoryPath('type-naming');
     $this->ensureDirectory($directory);
 
     $source = <<<'PHP'
@@ -13,7 +13,9 @@ test('model names must match the model they hold', function (): void {
 
         declare(strict_types=1);
 
+        use App\Enums\UserRole;
         use App\Models\User;
+        use App\Modules\Shared\Data\UserViewData;
         use Illuminate\Database\Eloquent\Casts\Attribute;
         use Illuminate\Database\Eloquent\Collection;
         use Illuminate\Database\Eloquent\Model;
@@ -97,6 +99,28 @@ test('model names must match the model they hold', function (): void {
         array_map(static fn (User $record): int => $record->id, [$user]); // reported
         $users->each(static function (User $user, int $key): void {});
 
+        final class Payload
+        {
+            public ?UserRole $role = null;
+
+            public function __construct(public UserRole $fallback) {}
+        }
+
+        function label(UserRole $role): string // reported
+        {
+            return $role->value;
+        }
+
+        foreach (UserRole::cases() as $case) { // reported
+            echo label($case);
+        }
+
+        $userRole = UserRole::Admin;
+        $defaultUserRole = UserRole::User;
+        $roles = UserRole::cases(); // reported
+        $view = UserViewData::fromModel($adminUser); // reported
+        $items = [$view];
+
         beforeEach(function (): void {
             $this->user = User::factory()->create();
             $this->admin = User::factory()->create(); // reported
@@ -115,7 +139,7 @@ test('model names must match the model they hold', function (): void {
 
     $reportedLines = collect($report['files'])
         ->flatMap(static fn (array $file): array => $file['messages'])
-        ->filter(static fn (array $message): bool => str_starts_with($message['identifier'] ?? '', 'modelNaming.'))
+        ->filter(static fn (array $message): bool => str_starts_with($message['identifier'] ?? '', 'typeNaming.'))
         ->pluck('line')
         ->sort()
         ->values()

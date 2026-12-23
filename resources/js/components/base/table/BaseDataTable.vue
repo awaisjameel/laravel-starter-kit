@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="TData, TSort extends string = string">
-    import type { DataTableColumn, DataTableRowAction, SortDirection } from '@/types/base-ui'
+    import type { DataTableColumn, DataTableRowAction, SortDirectionValue } from '@/types/base-ui'
     import IconLucideArrowDown from '~icons/lucide/arrow-down'
     import IconLucideArrowUp from '~icons/lucide/arrow-up'
     import IconLucideArrowUpDown from '~icons/lucide/arrow-up-down'
@@ -12,7 +12,7 @@
         rowKey: (row: TData) => string | number
         actions?: Array<DataTableRowAction<TData>>
         sortBy?: TSort
-        sortDirection?: SortDirection
+        sortDirection?: SortDirectionValue
         emptyMessage?: string
         tableLabel?: string
     }

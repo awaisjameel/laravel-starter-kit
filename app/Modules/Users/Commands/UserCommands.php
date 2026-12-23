@@ -5,21 +5,21 @@ declare(strict_types=1);
 namespace App\Modules\Users\Commands;
 
 use App\Models\User;
-use App\Modules\Users\Data\CreateUserData;
-use App\Modules\Users\Data\UpdateUserData;
+use App\Modules\Users\Data\UserCreateData;
+use App\Modules\Users\Data\UserUpdateData;
 use BackedEnum;
 use RuntimeException;
 use Stringable;
 
 final class UserCommands
 {
-    public function create(CreateUserData $createUserData): UserCommandResult
+    public function create(UserCreateData $userCreateData): UserCommandResult
     {
         $user = User::create([
-            'name' => $createUserData->name,
-            'email' => $createUserData->email,
-            'role' => $createUserData->role,
-            'password' => $createUserData->password,
+            'name' => $userCreateData->name,
+            'email' => $userCreateData->email,
+            'role' => $userCreateData->role,
+            'password' => $userCreateData->password,
         ]);
 
         if (! $user->exists) {
@@ -29,7 +29,7 @@ final class UserCommands
         return new UserCommandResult(user: $user);
     }
 
-    public function update(User $user, UpdateUserData $updateUserData): UserCommandResult
+    public function update(User $user, UserUpdateData $userUpdateData): UserCommandResult
     {
         $before = [
             'name' => $user->name,
@@ -37,14 +37,14 @@ final class UserCommands
             'role' => $user->role,
         ];
 
-        $user->name = $updateUserData->name;
-        $user->email = $updateUserData->email;
-        $user->role = $updateUserData->role;
+        $user->name = $userUpdateData->name;
+        $user->email = $userUpdateData->email;
+        $user->role = $userUpdateData->role;
 
-        $passwordChanged = $updateUserData->password !== null && $updateUserData->password !== '';
+        $passwordChanged = $userUpdateData->password !== null && $userUpdateData->password !== '';
 
         if ($passwordChanged) {
-            $user->password = $updateUserData->password;
+            $user->password = $userUpdateData->password;
         }
 
         if (! $user->save()) {

@@ -7,8 +7,8 @@ namespace App\Modules\Users\Handlers;
 use App\Models\User;
 use App\Modules\Users\Commands\UserCommandResult;
 use App\Modules\Users\Commands\UserCommands;
-use App\Modules\Users\Data\CreateUserData;
-use App\Modules\Users\Data\UpdateUserData;
+use App\Modules\Users\Data\UserCreateData;
+use App\Modules\Users\Data\UserUpdateData;
 use App\Modules\Users\Events\UserManagementEvent;
 use App\Modules\Users\Support\UserActionContext;
 use Illuminate\Support\Facades\Event;
@@ -19,9 +19,9 @@ final readonly class UserCommandHandler
         private UserCommands $userCommands,
     ) {}
 
-    public function create(CreateUserData $createUserData, UserActionContext $userActionContext): UserCommandResult
+    public function create(UserCreateData $userCreateData, UserActionContext $userActionContext): UserCommandResult
     {
-        $userCommandResult = $this->userCommands->create($createUserData);
+        $userCommandResult = $this->userCommands->create($userCreateData);
         $mutationContext = $userActionContext->mutation(
             action: 'create',
             user: $userCommandResult->user,
@@ -33,9 +33,9 @@ final readonly class UserCommandHandler
         return $userCommandResult;
     }
 
-    public function update(User $user, UpdateUserData $updateUserData, UserActionContext $userActionContext): UserCommandResult
+    public function update(User $user, UserUpdateData $userUpdateData, UserActionContext $userActionContext): UserCommandResult
     {
-        $userCommandResult = $this->userCommands->update($user, $updateUserData);
+        $userCommandResult = $this->userCommands->update($user, $userUpdateData);
         $mutationContext = $userActionContext->mutation(
             action: 'update',
             user: $userCommandResult->user,

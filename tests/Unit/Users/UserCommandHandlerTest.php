@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use App\Enums\UserRole;
 use App\Models\User;
-use App\Modules\Users\Data\CreateUserData;
-use App\Modules\Users\Data\UpdateUserData;
+use App\Modules\Users\Data\UserCreateData;
+use App\Modules\Users\Data\UserUpdateData;
 use App\Modules\Users\Enums\UsersRealtimeAction;
 use App\Modules\Users\Events\UserManagementEvent;
 use App\Modules\Users\Handlers\UserCommandHandler;
@@ -20,7 +20,7 @@ test('create dispatches management event with context metadata', function (): vo
 
     $actorUser = User::factory()->create(['role' => UserRole::Admin]);
     $userCommandResult = resolve(UserCommandHandler::class)->create(
-        new CreateUserData(
+        new UserCreateData(
             name: 'Created User',
             email: 'created-handler@example.com',
             role: UserRole::User,
@@ -49,7 +49,7 @@ test('update dispatches management event with audited changes', function (): voi
 
     resolve(UserCommandHandler::class)->update(
         $targetUser,
-        new UpdateUserData(
+        new UserUpdateData(
             name: 'After Name',
             email: 'after@example.com',
             role: UserRole::Admin,
@@ -110,7 +110,7 @@ test('rolled back mutations do not dispatch side effects', function (): void {
 
     DB::beginTransaction();
     resolve(UserCommandHandler::class)->create(
-        new CreateUserData('Rolled Back', 'rollback@example.com', UserRole::User, 'Password123!@#'),
+        new UserCreateData('Rolled Back', 'rollback@example.com', UserRole::User, 'Password123!@#'),
         $this->userActionContext($actorUser),
     );
     Event::assertNotDispatched(UserManagementEvent::class);
@@ -125,15 +125,15 @@ test('cancelled persistence never dispatches a successful mutation', function (U
     $actorUser = User::factory()->create(['role' => UserRole::Admin]);
     $targetUser = User::factory()->create(['name' => 'Unchanged']);
     $userCommandHandler = resolve(UserCommandHandler::class);
-    $context = $this->userActionContext($actorUser);
+    $userActionContext = $this->userActionContext($actorUser);
 
     User::saving(static fn (): bool => false);
     User::deleting(static fn (): bool => false);
 
     expect(fn () => match ($usersRealtimeAction) {
-        UsersRealtimeAction::Create => $userCommandHandler->create(new CreateUserData('Cancelled', 'cancelled@example.com', UserRole::User, 'Password123!@#'), $context),
-        UsersRealtimeAction::Update => $userCommandHandler->update($targetUser, new UpdateUserData('Cancelled', $targetUser->email, $targetUser->role), $context),
-        UsersRealtimeAction::Delete => $userCommandHandler->delete($targetUser, $context),
+        UsersRealtimeAction::Create => $userCommandHandler->create(new UserCreateData('Cancelled', 'cancelled@example.com', UserRole::User, 'Password123!@#'), $userActionContext),
+        UsersRealtimeAction::Update => $userCommandHandler->update($targetUser, new UserUpdateData('Cancelled', $targetUser->email, $targetUser->role), $userActionContext),
+        UsersRealtimeAction::Delete => $userCommandHandler->delete($targetUser, $userActionContext),
     })->toThrow(RuntimeException::class);
 
     Event::assertNotDispatched(UserManagementEvent::class);
@@ -148,8 +148,8 @@ test('deferred events retain each mutation snapshot until commit', function (): 
     $userCommandHandler = resolve(UserCommandHandler::class);
 
     DB::transaction(function () use ($userCommandHandler, $actorUser, $targetUser): void {
-        $userCommandHandler->update($targetUser, new UpdateUserData('First', $targetUser->email, $targetUser->role), $this->userActionContext($actorUser));
-        $userCommandHandler->update($targetUser, new UpdateUserData('Second', $targetUser->email, $targetUser->role), $this->userActionContext($actorUser));
+        $userCommandHandler->update($targetUser, new UserUpdateData('First', $targetUser->email, $targetUser->role), $this->userActionContext($actorUser));
+        $userCommandHandler->update($targetUser, new UserUpdateData('Second', $targetUser->email, $targetUser->role), $this->userActionContext($actorUser));
         $userCommandHandler->delete($targetUser, $this->userActionContext($actorUser));
 
         $actorUser->name = 'Changed after dispatch';
@@ -171,7 +171,7 @@ test('a management event carries no password hash or token', function (): void {
     $actorUser = User::factory()->create(['role' => UserRole::Admin]);
     $targetUser = User::factory()->create();
 
-    resolve(UserCommandHandler::class)->update($targetUser, new UpdateUserData('Renamed', $targetUser->email, $targetUser->role, 'Password456!@#'), $this->userActionContext($actorUser));
+    resolve(UserCommandHandler::class)->update($targetUser, new UserUpdateData('Renamed', $targetUser->email, $targetUser->role, 'Password456!@#'), $this->userActionContext($actorUser));
 
     Event::assertDispatched(static function (UserManagementEvent $userManagementEvent) use ($actorUser, $targetUser): true {
         expect(serialize($userManagementEvent))

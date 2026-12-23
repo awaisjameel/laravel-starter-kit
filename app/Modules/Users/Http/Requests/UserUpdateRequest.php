@@ -7,14 +7,14 @@ namespace App\Modules\Users\Http\Requests;
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Modules\Shared\Http\Requests\DataFormRequest;
-use App\Modules\Users\Data\UpdateUserData;
+use App\Modules\Users\Data\UserUpdateData;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 use Illuminate\Validation\Rules\Password;
 
 /**
- * @extends DataFormRequest<UpdateUserData>
+ * @extends DataFormRequest<UserUpdateData>
  */
 final class UserUpdateRequest extends DataFormRequest
 {
@@ -48,6 +48,6 @@ final class UserUpdateRequest extends DataFormRequest
 
     protected function dataClass(): string
     {
-        return UpdateUserData::class;
+        return UserUpdateData::class;
     }
 }

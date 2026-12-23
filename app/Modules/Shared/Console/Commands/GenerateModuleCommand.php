@@ -58,44 +58,44 @@ final class GenerateModuleCommand extends Command
     public function handle(): int
     {
         try {
-            $input = $this->resolveInput();
-            $plan = $this->moduleScaffoldPlanner->plan($input);
-            $plan = $this->applyPerFileSelection($input, $plan);
+            $generateModuleInput = $this->resolveInput();
+            $moduleScaffoldPlan = $this->moduleScaffoldPlanner->plan($generateModuleInput);
+            $moduleScaffoldPlan = $this->applyPerFileSelection($generateModuleInput, $moduleScaffoldPlan);
 
-            if ($plan->files === []) {
+            if ($moduleScaffoldPlan->files === []) {
                 $this->warn('No files selected. Nothing to generate.');
 
                 return self::SUCCESS;
             }
 
-            $result = $this->moduleScaffoldExecutor->execute($plan, $input->force, $input->dryRun);
+            $moduleScaffoldResult = $this->moduleScaffoldExecutor->execute($moduleScaffoldPlan, $generateModuleInput->force, $generateModuleInput->dryRun);
 
-            if ($result->dryRun) {
+            if ($moduleScaffoldResult->dryRun) {
                 $this->warn('Dry run mode enabled. No files were written.');
             }
 
-            foreach ($result->directories as $directory) {
-                $label = $result->dryRun ? '[DRY-RUN] mkdir' : '[DIR]';
-                $this->line(sprintf('%s %s', $label, $this->relativePath($input->basePath, $directory)));
+            foreach ($moduleScaffoldResult->directories as $directory) {
+                $label = $moduleScaffoldResult->dryRun ? '[DRY-RUN] mkdir' : '[DIR]';
+                $this->line(sprintf('%s %s', $label, $this->relativePath($generateModuleInput->basePath, $directory)));
             }
 
-            foreach ($result->files as $file) {
-                $overwritten = in_array($file, $result->overwrittenFiles, true);
+            foreach ($moduleScaffoldResult->files as $file) {
+                $overwritten = in_array($file, $moduleScaffoldResult->overwrittenFiles, true);
 
-                $label = $result->dryRun
+                $label = $moduleScaffoldResult->dryRun
                     ? '[DRY-RUN] write'
                     : ($overwritten ? '[OVERWRITE]' : '[FILE]');
 
-                $this->line(sprintf('%s %s', $label, $this->relativePath($input->basePath, $file)));
+                $this->line(sprintf('%s %s', $label, $this->relativePath($generateModuleInput->basePath, $file)));
             }
 
-            $summaryPrefix = $result->dryRun ? 'Planned' : 'Generated';
+            $summaryPrefix = $moduleScaffoldResult->dryRun ? 'Planned' : 'Generated';
             $this->info(sprintf(
                 '%s %d directories and %d files for module "%s".',
                 $summaryPrefix,
-                count($result->directories),
-                count($result->files),
-                $input->moduleName->namespace,
+                count($moduleScaffoldResult->directories),
+                count($moduleScaffoldResult->files),
+                $generateModuleInput->moduleName->namespace,
             ));
 
             return self::SUCCESS;
@@ -519,20 +519,20 @@ final class GenerateModuleCommand extends Command
     private function resolveApiRouteConfiguration(ModuleName $moduleName, ?CrudResourceManifest $crudResourceManifest = null): array
     {
         $providedApiProfile = mb_strtolower(mb_trim($this->input()->string('api-route-profile')->toString()));
-        $manifestApi = $crudResourceManifest?->api;
+        $crudApiManifest = $crudResourceManifest?->api;
 
         if ($providedApiProfile === '') {
             if (! $this->input->isInteractive()) {
-                $providedApiProfile = $manifestApi instanceof CrudApiManifest
-                    ? $manifestApi->routeProfile
+                $providedApiProfile = $crudApiManifest instanceof CrudApiManifest
+                    ? $crudApiManifest->routeProfile
                     : ApiRouteProfile::PROTECTED;
             } else {
                 /** @var string $selectedApiProfile */
                 $selectedApiProfile = $this->choice(
                     question: 'Select an API route profile for the generated module',
                     choices: ApiRouteProfile::values(),
-                    default: $manifestApi instanceof CrudApiManifest
-                    ? $manifestApi->routeProfile
+                    default: $crudApiManifest instanceof CrudApiManifest
+                    ? $crudApiManifest->routeProfile
                     : ApiRouteProfile::PROTECTED,
                 );
 
@@ -555,9 +555,9 @@ final class GenerateModuleCommand extends Command
             apiRouteProfile: $providedApiProfile,
         );
 
-        $defaultPrefix = $manifestApi instanceof CrudApiManifest ? $manifestApi->routePrefix : $computedPrefix;
-        $defaultNamePrefix = $manifestApi instanceof CrudApiManifest ? $manifestApi->routeNamePrefix : $computedNamePrefix;
-        $defaultMiddleware = $manifestApi instanceof CrudApiManifest ? $manifestApi->middleware : $computedMiddleware;
+        $defaultPrefix = $crudApiManifest instanceof CrudApiManifest ? $crudApiManifest->routePrefix : $computedPrefix;
+        $defaultNamePrefix = $crudApiManifest instanceof CrudApiManifest ? $crudApiManifest->routeNamePrefix : $computedNamePrefix;
+        $defaultMiddleware = $crudApiManifest instanceof CrudApiManifest ? $crudApiManifest->middleware : $computedMiddleware;
 
         $apiRoutePrefix = mb_trim($this->input()->string('api-route-prefix')->toString());
         $apiRouteNamePrefix = mb_trim($this->input()->string('api-route-name-prefix')->toString());
@@ -779,20 +779,20 @@ final class GenerateModuleCommand extends Command
 
     /**
      * @param  list<string>  $directories
-     * @param  list<PlannedFile>  $files
+     * @param  list<PlannedFile>  $plannedFiles
      * @return list<string>
      */
-    private function resolveDirectoriesForFiles(array $directories, array $files): array
+    private function resolveDirectoriesForFiles(array $directories, array $plannedFiles): array
     {
-        if ($files === []) {
+        if ($plannedFiles === []) {
             return [];
         }
 
-        $directoriesToGenerate = array_values(array_filter($directories, function (string $directory) use ($files): bool {
+        $directoriesToGenerate = array_values(array_filter($directories, function (string $directory) use ($plannedFiles): bool {
             $normalizedDirectory = str_replace('\\', '/', mb_rtrim($directory, '\\/'));
 
-            foreach ($files as $file) {
-                $normalizedFilePath = str_replace('\\', '/', $file->path);
+            foreach ($plannedFiles as $plannedFile) {
+                $normalizedFilePath = str_replace('\\', '/', $plannedFile->path);
 
                 if (str_starts_with($normalizedFilePath, $normalizedDirectory.'/')) {
                     return true;

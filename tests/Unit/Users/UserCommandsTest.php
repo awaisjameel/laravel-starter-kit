@@ -5,15 +5,15 @@ declare(strict_types=1);
 use App\Enums\UserRole;
 use App\Models\User;
 use App\Modules\Users\Commands\UserCommands;
-use App\Modules\Users\Data\CreateUserData;
-use App\Modules\Users\Data\UpdateUserData;
+use App\Modules\Users\Data\UserCreateData;
+use App\Modules\Users\Data\UserUpdateData;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
 test('create persists user and returns command result', function (): void {
     $userCommandResult = new UserCommands()->create(
-        new CreateUserData(
+        new UserCreateData(
             name: 'Created User',
             email: 'created-user@example.com',
             role: UserRole::User,
@@ -37,7 +37,7 @@ test('update persists changes and returns audited command result', function (): 
 
     $userCommandResult = new UserCommands()->update(
         $user,
-        new UpdateUserData(
+        new UserUpdateData(
             name: 'After Name',
             email: 'after@example.com',
             role: UserRole::Admin,
@@ -64,7 +64,7 @@ test('updating other user attributes preserves email verification', function ():
     $user = User::factory()->create();
     $verifiedAt = $user->email_verified_at;
 
-    new UserCommands()->update($user, new UpdateUserData('New Name', $user->email, $user->role));
+    new UserCommands()->update($user, new UserUpdateData('New Name', $user->email, $user->role));
 
     expect($verifiedAt)->not->toBeNull()
         ->and($user->fresh()?->email_verified_at)->toEqual($verifiedAt);

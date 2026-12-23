@@ -421,7 +421,7 @@ describe('useApiMutation', () => {
     it.each(['success', 'failure'] as const)('skips settlement if the account changes during a %s callback', async (outcome) => {
         const callback = Promise.withResolvers<void>()
         const callbackStarted = Promise.withResolvers<void>()
-        const handleResult = async () => {
+        const recordResult = async () => {
             callbackStarted.resolve()
             await callback.promise
         }
@@ -431,8 +431,8 @@ describe('useApiMutation', () => {
                 if (outcome === 'failure') throw new Error('Write failed')
                 return 1
             },
-            onSuccess: handleResult,
-            onError: handleResult,
+            onSuccess: recordResult,
+            onError: recordResult,
             onSettled
         })
         const result = mutation.mutate(undefined)

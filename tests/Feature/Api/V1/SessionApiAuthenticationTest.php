@@ -14,11 +14,11 @@ beforeEach(function (): void {
     config()->set('sanctum.stateful', ['localhost']);
 
     $user = User::factory()->create(['role' => UserRole::Admin]);
-    $response = $this->post('/auth/login', ['email' => $user->email, 'password' => 'password']);
-    $response->assertRedirect();
+    $testResponse = $this->post('/auth/login', ['email' => $user->email, 'password' => 'password']);
+    $testResponse->assertRedirect();
 
     $cookies = [];
-    foreach ($response->headers->getCookies() as $cookie) {
+    foreach ($testResponse->headers->getCookies() as $cookie) {
         $cookies[$cookie->getName()] = $cookie->getValue();
     }
 

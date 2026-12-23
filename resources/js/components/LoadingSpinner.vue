@@ -1,12 +1,12 @@
 <script setup lang="ts">
     const theme = appTheme
 
-    export interface LoadingSpinnerProps {
+    interface Props {
         size?: 'sm' | 'md' | 'lg' | 'xl'
         color?: 'primary' | 'inverse' | 'muted'
     }
 
-    withDefaults(defineProps<LoadingSpinnerProps>(), {
+    withDefaults(defineProps<Props>(), {
         size: 'md',
         color: 'primary'
     })
