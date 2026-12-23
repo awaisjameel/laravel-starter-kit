@@ -53,25 +53,25 @@ test('non admin users cannot authorize admin private channels', function (): voi
     ])->assertForbidden();
 });
 test('admin users can authorize private channels via web session', function (): void {
-    $admin = User::factory()->create(['role' => UserRole::Admin]);
+    $adminUser = User::factory()->create(['role' => UserRole::Admin]);
 
-    $this->actingAs($admin)->post('/broadcasting/auth', [
+    $this->actingAs($adminUser)->post('/broadcasting/auth', [
         'channel_name' => 'private-users.index',
         'socket_id' => '1234.5678',
     ])->assertOk()->assertSee('auth');
 });
 test('admin users can authorize presence channels via web session', function (): void {
-    $admin = User::factory()->create(['role' => UserRole::Admin]);
+    $adminUser = User::factory()->create(['role' => UserRole::Admin]);
 
-    $this->actingAs($admin)->post('/broadcasting/auth', [
+    $this->actingAs($adminUser)->post('/broadcasting/auth', [
         'channel_name' => 'presence-users.index.presence',
         'socket_id' => '1234.5678',
     ])->assertOk()->assertSee('auth')->assertSee('channel_data');
 });
 test('admin users can authorize private channels via sanctum', function (): void {
-    $admin = User::factory()->create(['role' => UserRole::Admin]);
+    $adminUser = User::factory()->create(['role' => UserRole::Admin]);
 
-    Sanctum::actingAs($admin);
+    Sanctum::actingAs($adminUser);
 
     $this->post('/api/broadcasting/auth', [
         'channel_name' => 'private-users.index',

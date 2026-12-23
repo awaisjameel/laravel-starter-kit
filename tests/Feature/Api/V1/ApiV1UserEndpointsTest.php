@@ -41,8 +41,8 @@ test('unverified users retain an explicit null verification date in api response
         ->assertJsonPath('data.email_verified_at', null);
 });
 test('admin users can manage users via api', function (): void {
-    $admin = User::factory()->create(['role' => UserRole::Admin]);
-    Sanctum::actingAs($admin);
+    $adminUser = User::factory()->create(['role' => UserRole::Admin]);
+    Sanctum::actingAs($adminUser);
 
     $this->getJson('/api/v1/admin/users')
         ->assertOk()
@@ -75,21 +75,21 @@ test('admin users can manage users via api', function (): void {
 });
 
 test('admin users cannot delete themselves via api', function (): void {
-    $admin = User::factory()->create(['role' => UserRole::Admin]);
-    Sanctum::actingAs($admin);
+    $adminUser = User::factory()->create(['role' => UserRole::Admin]);
+    Sanctum::actingAs($adminUser);
 
-    $this->deleteJson('/api/v1/admin/users/'.$admin->id)->assertForbidden();
-    $this->assertDatabaseHas('users', ['id' => $admin->id]);
+    $this->deleteJson('/api/v1/admin/users/'.$adminUser->id)->assertForbidden();
+    $this->assertDatabaseHas('users', ['id' => $adminUser->id]);
 });
 
 test('admin user email updates reset verification status via api', function (): void {
-    $admin = User::factory()->create(['role' => UserRole::Admin]);
-    $target = User::factory()->create(['role' => UserRole::User]);
-    expect($target->email_verified_at)->not->toBeNull();
+    $adminUser = User::factory()->create(['role' => UserRole::Admin]);
+    $targetUser = User::factory()->create(['role' => UserRole::User]);
+    expect($targetUser->email_verified_at)->not->toBeNull();
 
-    Sanctum::actingAs($admin);
+    Sanctum::actingAs($adminUser);
 
-    $this->putJson('/api/v1/admin/users/'.$target->id, [
+    $this->putJson('/api/v1/admin/users/'.$targetUser->id, [
         'name' => 'Verified User Updated',
         'email' => 'verified-updated@example.com',
         'password' => '',
@@ -99,11 +99,11 @@ test('admin user email updates reset verification status via api', function (): 
         ->assertJsonPath('data.email', 'verified-updated@example.com')
         ->assertJsonPath('data.email_verified_at', null);
 
-    expect($target->fresh()?->email_verified_at)->toBeNull();
+    expect($targetUser->fresh()?->email_verified_at)->toBeNull();
 });
 test('admin user create validation errors are returned', function (): void {
-    $admin = User::factory()->create(['role' => UserRole::Admin]);
-    Sanctum::actingAs($admin);
+    $adminUser = User::factory()->create(['role' => UserRole::Admin]);
+    Sanctum::actingAs($adminUser);
 
     $this->postJson('/api/v1/admin/users', [
         'name' => '',
@@ -113,8 +113,8 @@ test('admin user create validation errors are returned', function (): void {
     ])->assertUnprocessable()->assertJsonValidationErrors(['name', 'email', 'password', 'role']);
 });
 test('admin users can search and sort via api', function (): void {
-    $admin = User::factory()->create(['role' => UserRole::Admin]);
-    Sanctum::actingAs($admin);
+    $adminUser = User::factory()->create(['role' => UserRole::Admin]);
+    Sanctum::actingAs($adminUser);
 
     User::factory()->create([
         'name' => 'Api Alpha',
@@ -137,11 +137,11 @@ test('admin users can search and sort via api', function (): void {
         ->assertJsonPath('data.0.name', 'Api Zulu');
 });
 test('admin users api trims query input and applies default query values', function (): void {
-    $admin = User::factory()->create([
+    $adminUser = User::factory()->create([
         'role' => UserRole::Admin,
         'created_at' => now()->subHours(2),
     ]);
-    Sanctum::actingAs($admin);
+    Sanctum::actingAs($adminUser);
 
     User::factory()->create([
         'name' => 'Api Alice Trimmed',
@@ -164,8 +164,8 @@ test('admin users api trims query input and applies default query values', funct
         ->assertJsonPath('meta.per_page', 10);
 });
 test('admin users api query validation errors are returned', function (): void {
-    $admin = User::factory()->create(['role' => UserRole::Admin]);
-    Sanctum::actingAs($admin);
+    $adminUser = User::factory()->create(['role' => UserRole::Admin]);
+    Sanctum::actingAs($adminUser);
 
     $this->getJson('/api/v1/admin/users?perPage=1000&page=0&sortBy=invalid&sortDirection=sideways&search='.str_repeat('x', 101))
         ->assertUnprocessable()

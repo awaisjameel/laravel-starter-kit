@@ -70,9 +70,9 @@ test('email verification status can be explicitly provided when updating email a
         'email_verified_at' => $timestamp,
     ]);
 
-    $fresh = $user->fresh();
-    expect($fresh?->email)->toBe('explicit@example.com');
-    expect($fresh?->email_verified_at?->timestamp)->toBe($timestamp->timestamp);
+    $freshUser = $user->fresh();
+    expect($freshUser?->email)->toBe('explicit@example.com');
+    expect($freshUser?->email_verified_at?->timestamp)->toBe($timestamp->timestamp);
 });
 test('user can delete their account', function (): void {
     $user = User::factory()->create();

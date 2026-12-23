@@ -42,9 +42,9 @@ final class {{ pagePascalName }}ApiController extends Controller
 
     public function update({{ pagePascalName }}UpdateRequest ${{ pageCamelName }}UpdateRequest, {{ modelClass }} ${{ modelVariable }}): JsonResponse
     {
-        $model = $this->{{ modelVariable }}Commands->update(${{ modelVariable }}, ${{ pageCamelName }}UpdateRequest->toDto());
+        ${{ modelVariable }} = $this->{{ modelVariable }}Commands->update(${{ modelVariable }}, ${{ pageCamelName }}UpdateRequest->toDto());
 
-        return ApiResponder::resource({{ pagePascalName }}Resource::make($model));
+        return ApiResponder::resource({{ pagePascalName }}Resource::make(${{ modelVariable }}));
     }
 
     public function destroy({{ modelClass }} ${{ modelVariable }}): JsonResponse

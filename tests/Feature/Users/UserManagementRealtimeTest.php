@@ -17,10 +17,10 @@ test('creating a user dispatches realtime events and notifications', function ()
     Event::fake([UsersListChanged::class]);
     Notification::fake();
 
-    $admin = User::factory()->create(['role' => UserRole::Admin]);
-    $otherAdmin = User::factory()->create(['role' => UserRole::Admin]);
+    $adminUser = User::factory()->create(['role' => UserRole::Admin]);
+    $otherAdminUser = User::factory()->create(['role' => UserRole::Admin]);
 
-    $this->actingAs($admin)
+    $this->actingAs($adminUser)
         ->withHeader('X-Socket-ID', '1234.5678')
         ->post('/app/admin/users', [
             'name' => 'Realtime User',
@@ -30,28 +30,28 @@ test('creating a user dispatches realtime events and notifications', function ()
         ])
         ->assertRedirect('/app/admin/users');
 
-    Event::assertDispatched(static function (UsersListChanged $usersListChanged) use ($admin): true {
+    Event::assertDispatched(static function (UsersListChanged $usersListChanged) use ($adminUser): true {
         expect($usersListChanged->broadcastAs())->toBe('users.list.changed')
             ->and((string) ($usersListChanged->broadcastOn()[0] ?? ''))->toBe('private-'.UsersRealtimeChannel::Index->value)
             ->and($usersListChanged->broadcastWith())->toMatchArray([
                 'action' => 'create',
-                'actorUserId' => $admin->id,
+                'actorUserId' => $adminUser->id,
             ]);
 
         return true;
     });
 
-    Notification::assertSentTo($otherAdmin, UserManagementBroadcastNotification::class);
+    Notification::assertSentTo($otherAdminUser, UserManagementBroadcastNotification::class);
 });
 test('updating a user dispatches realtime events', function (): void {
     Event::fake([UsersListChanged::class]);
 
-    $admin = User::factory()->create(['role' => UserRole::Admin]);
-    $target = User::factory()->create(['role' => UserRole::User]);
+    $adminUser = User::factory()->create(['role' => UserRole::Admin]);
+    $targetUser = User::factory()->create(['role' => UserRole::User]);
 
-    $this->actingAs($admin)
+    $this->actingAs($adminUser)
         ->withHeader('X-Socket-ID', '1234.5678')
-        ->put('/app/admin/users/'.$target->id, [
+        ->put('/app/admin/users/'.$targetUser->id, [
             'name' => 'Realtime Updated',
             'email' => 'realtime-updated@example.com',
             'password' => '',
@@ -68,12 +68,12 @@ test('updating a user dispatches realtime events', function (): void {
 test('deleting a user dispatches realtime events', function (): void {
     Event::fake([UsersListChanged::class]);
 
-    $admin = User::factory()->create(['role' => UserRole::Admin]);
-    $target = User::factory()->create(['role' => UserRole::User]);
+    $adminUser = User::factory()->create(['role' => UserRole::Admin]);
+    $targetUser = User::factory()->create(['role' => UserRole::User]);
 
-    $this->actingAs($admin)
+    $this->actingAs($adminUser)
         ->withHeader('X-Socket-ID', '1234.5678')
-        ->delete('/app/admin/users/'.$target->id)
+        ->delete('/app/admin/users/'.$targetUser->id)
         ->assertRedirect('/app/admin/users');
 
     Event::assertDispatched(static function (UsersListChanged $usersListChanged): true {

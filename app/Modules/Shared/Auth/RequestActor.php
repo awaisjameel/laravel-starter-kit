@@ -17,12 +17,12 @@ final class RequestActor
      */
     public static function from(Request $request): User
     {
-        $actor = $request->user();
+        $user = $request->user();
 
-        if (! $actor instanceof User) {
+        if (! $user instanceof User) {
             throw new AuthenticationException();
         }
 
-        return $actor;
+        return $user;
     }
 }

@@ -26,13 +26,13 @@ final class {{ pageDataClass }} extends Data
      */
     public static function fromPaginator(LengthAwarePaginator $lengthAwarePaginator): self
     {
-        /** @var list<{{ modelClass }}> $models */
-        $models = $lengthAwarePaginator->items();
+        /** @var list<{{ modelClass }}> ${{ modelPluralVariable }} */
+        ${{ modelPluralVariable }} = $lengthAwarePaginator->items();
 
         return new self(
             items: array_map(
                 {{ listItemDataClass }}::fromModel(...),
-                $models,
+                ${{ modelPluralVariable }},
             ),
             pagination: PaginationData::fromPaginator($lengthAwarePaginator),
         );

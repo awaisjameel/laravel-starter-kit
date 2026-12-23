@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +26,10 @@ test('generated api variants validate pagination and serialize later pages', fun
         '--no-file-prompts' => true,
         '--base-path' => $basePath,
     ])->assertExitCode(0);
+
+    foreach (resolve(Filesystem::class)->allFiles($basePath.'/app') as $file) {
+        expect($file->getContents())->not->toMatch('/\$models?\b|\bserializeModel\b/');
+    }
 
     $loader = static function (string $class) use ($basePath, $module): void {
         if (! str_starts_with($class, 'App\\Modules\\'.$module.'\\') && $class !== 'App\\Models\\'.$module) {

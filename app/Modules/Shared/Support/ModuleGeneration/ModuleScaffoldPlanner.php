@@ -236,6 +236,7 @@ final readonly class ModuleScaffoldPlanner
             'pagePascalName' => $pagePascalName,
             'modelClass' => $modelClass,
             'modelVariable' => $modelVariable,
+            'modelPluralVariable' => $this->modelPluralVariableName($generateModuleInput->moduleName),
             'pageDataClass' => $pageDataClass,
             'listItemDataClass' => $listItemDataClass,
         ];
@@ -362,6 +363,7 @@ final readonly class ModuleScaffoldPlanner
             'pageCamelName' => $pageCamelName,
             'modelClass' => $modelClass,
             'modelVariable' => $modelVariable,
+            'modelPluralVariable' => $this->modelPluralVariableName($generateModuleInput->moduleName),
         ];
 
         $routeTokens = [
@@ -874,6 +876,11 @@ final readonly class ModuleScaffoldPlanner
     private function modelVariableName(ModuleName $moduleName): string
     {
         return Str::camel($this->modelClassName($moduleName));
+    }
+
+    private function modelPluralVariableName(ModuleName $moduleName): string
+    {
+        return Str::camel(Str::pluralStudly($this->modelClassName($moduleName)));
     }
 
     private function pageDataClassName(GenerateModuleInput $generateModuleInput): string

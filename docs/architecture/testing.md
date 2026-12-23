@@ -12,7 +12,7 @@ Read before writing or moving tests, changing test configuration (`tests/Pest.ph
 - `phpunit.xml` redirects `APP_CONFIG_CACHE`, `APP_EVENTS_CACHE`, and `APP_ROUTES_CACHE` to paths that never exist, so a locally cached boot manifest can never override the declared test environment. Do not reintroduce a cache-clearing step in the test scripts.
 - PHPUnit is configured to fail on every reported issue and to detect unexpected global-state changes or test output.
 - PHPStan analyzes native Pest closures through `pestphp/pest-plugin-phpstan`; keep its extension registered in `phpstan.neon.dist`.
-- PHPStan runs at level 9 with `phpstan/phpstan-strict-rules` and `phpstan/phpstan-deprecation-rules`, with no baseline or ignored-error escape hatch.
+- PHPStan runs at level 9 with `phpstan/phpstan-strict-rules` and `phpstan/phpstan-deprecation-rules`, with no baseline or ignored-error escape hatch. Repository-specific rules live in `tests/Support/PHPStan/**`; `ModelNamingRule` enforces [model naming](backend.md#dtos-enums-and-naming), fixtures included.
 - The strict rule forbidding dynamic calls to static methods is disabled because Pest/PHPUnit assertions and Laravel fluent builders intentionally expose instance syntax over methods declared static. Keep all other strict rules enabled.
 - Apply `RefreshDatabase` only in files that need database isolation; do not make it global.
 - Reusable backend test setup and fixture behavior belongs under `tests/Support/**`, not in duplicated file-local functions.

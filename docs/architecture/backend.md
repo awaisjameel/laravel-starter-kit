@@ -116,6 +116,12 @@ Read before changing application bootstrapping, modules, module discovery, owner
 ## DTOs, Enums, And Naming
 
 - Naming must stay explicit and predictable.
+- Name everything that holds an Eloquent model after that model, in application code, tests, and stubs:
+    - Variables, parameters, properties, and Pest fixtures use the model name (`$user`) or a qualified name ending in it (`$adminUser`, `$targetUser`), never only a role or a generic word (`$admin`, `$target`, `$model`). A value typed as the base `Model` is `$model`.
+    - Lists and collections use the plural (`$users`, `$adminUsers`), optionally followed by their key (`$usersByRole`).
+    - Functions and non-public methods that return a model include its name (`adminUser()`), and never call a specific model `Model` (`serializeBilling()`, not `serializeModel()`). Public methods are named after what they do.
+    - Overrides keep the parameter names of the method they override, and a union of several models may use a role name.
+    - `tests/Support/PHPStan/ModelNamingRule.php` enforces this in `composer analyse`. It reads inferred types, so it does not see a type given only by an inline `@var` on an untyped value.
 - Use DTOs and enums instead of untyped arrays or bounded strings whenever data crosses layers.
 - Prefer Spatie Data classes for payload/query/page contracts.
 - DTOs crossing the backend/frontend boundary must remain globally unique and module-prefixed when generated CRUD naming applies:

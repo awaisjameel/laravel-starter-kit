@@ -35,16 +35,16 @@ test('non admin users cannot access user listing', function (): void {
     $testResponse->assertForbidden();
 });
 test('admin users can view user listing', function (): void {
-    $admin = User::factory()->create(['role' => UserRole::Admin]);
+    $adminUser = User::factory()->create(['role' => UserRole::Admin]);
 
-    $testResponse = $this->actingAs($admin)->get('/app/admin/users');
+    $testResponse = $this->actingAs($adminUser)->get('/app/admin/users');
 
     $testResponse->assertOk();
 });
 test('admin users can create users', function (): void {
-    $admin = User::factory()->create(['role' => UserRole::Admin]);
+    $adminUser = User::factory()->create(['role' => UserRole::Admin]);
 
-    $testResponse = $this->actingAs($admin)->post('/app/admin/users', [
+    $testResponse = $this->actingAs($adminUser)->post('/app/admin/users', [
         'name' => 'New User',
         'email' => 'new-user@example.com',
         'password' => 'Password123!@#',
@@ -59,9 +59,9 @@ test('admin users can create users', function (): void {
 });
 
 test('empty user pages still carry the shared pagination envelope', function (): void {
-    $admin = User::factory()->create(['role' => UserRole::Admin]);
+    $adminUser = User::factory()->create(['role' => UserRole::Admin]);
 
-    $this->actingAs($admin)->get('/app/admin/users?search=nonexistent-user')
+    $this->actingAs($adminUser)->get('/app/admin/users?search=nonexistent-user')
         ->assertOk()
         ->assertInertia(fn (Assert $assert): Assert => $assert
             ->has('items', 0)
@@ -70,9 +70,9 @@ test('empty user pages still carry the shared pagination envelope', function ():
             ->where('pagination.total', 0));
 });
 test('admin users cannot create invalid users', function (): void {
-    $admin = User::factory()->create(['role' => UserRole::Admin]);
+    $adminUser = User::factory()->create(['role' => UserRole::Admin]);
 
-    $testResponse = $this->actingAs($admin)->post('/app/admin/users', [
+    $testResponse = $this->actingAs($adminUser)->post('/app/admin/users', [
         'name' => '',
         'email' => 'invalid',
         'password' => 'weak',
@@ -82,10 +82,10 @@ test('admin users cannot create invalid users', function (): void {
     $testResponse->assertSessionHasErrors(['name', 'email', 'password', 'role']);
 });
 test('admin users can update users', function (): void {
-    $admin = User::factory()->create(['role' => UserRole::Admin]);
-    $target = User::factory()->create(['role' => UserRole::User]);
+    $adminUser = User::factory()->create(['role' => UserRole::Admin]);
+    $targetUser = User::factory()->create(['role' => UserRole::User]);
 
-    $testResponse = $this->actingAs($admin)->put('/app/admin/users/'.$target->id, [
+    $testResponse = $this->actingAs($adminUser)->put('/app/admin/users/'.$targetUser->id, [
         'name' => 'Updated Name',
         'email' => 'updated@example.com',
         'password' => '',
@@ -95,7 +95,7 @@ test('admin users can update users', function (): void {
     $testResponse->assertRedirect('/app/admin/users');
 
     $this->assertDatabaseHas('users', [
-        'id' => $target->id,
+        'id' => $targetUser->id,
         'name' => 'Updated Name',
         'email' => 'updated@example.com',
         'role' => UserRole::Admin->value,
@@ -103,40 +103,40 @@ test('admin users can update users', function (): void {
 });
 
 test('admin user email updates reset verification status', function (): void {
-    $admin = User::factory()->create(['role' => UserRole::Admin]);
-    $target = User::factory()->create(['role' => UserRole::User]);
-    expect($target->email_verified_at)->not->toBeNull();
+    $adminUser = User::factory()->create(['role' => UserRole::Admin]);
+    $targetUser = User::factory()->create(['role' => UserRole::User]);
+    expect($targetUser->email_verified_at)->not->toBeNull();
 
-    $this->actingAs($admin)->put('/app/admin/users/'.$target->id, [
+    $this->actingAs($adminUser)->put('/app/admin/users/'.$targetUser->id, [
         'name' => 'Verified User Updated',
         'email' => 'verified-updated@example.com',
         'password' => '',
         'role' => UserRole::User->value,
     ])->assertRedirect('/app/admin/users');
 
-    expect($target->fresh()?->email_verified_at)->toBeNull();
+    expect($targetUser->fresh()?->email_verified_at)->toBeNull();
 });
 test('admin users can delete other users', function (): void {
-    $admin = User::factory()->create(['role' => UserRole::Admin]);
-    $target = User::factory()->create(['role' => UserRole::User]);
+    $adminUser = User::factory()->create(['role' => UserRole::Admin]);
+    $targetUser = User::factory()->create(['role' => UserRole::User]);
 
-    $testResponse = $this->actingAs($admin)->delete('/app/admin/users/'.$target->id);
+    $testResponse = $this->actingAs($adminUser)->delete('/app/admin/users/'.$targetUser->id);
 
     $testResponse->assertRedirect('/app/admin/users');
-    $this->assertDatabaseMissing('users', ['id' => $target->id]);
+    $this->assertDatabaseMissing('users', ['id' => $targetUser->id]);
 });
 test('admin users cannot delete themselves', function (): void {
-    $admin = User::factory()->create(['role' => UserRole::Admin]);
+    $adminUser = User::factory()->create(['role' => UserRole::Admin]);
 
-    $testResponse = $this->actingAs($admin)->delete('/app/admin/users/'.$admin->id);
+    $testResponse = $this->actingAs($adminUser)->delete('/app/admin/users/'.$adminUser->id);
 
     $testResponse->assertForbidden();
-    $this->assertDatabaseHas('users', ['id' => $admin->id]);
+    $this->assertDatabaseHas('users', ['id' => $adminUser->id]);
 });
 test('user listing query parameters are validated', function (): void {
-    $admin = User::factory()->create(['role' => UserRole::Admin]);
+    $adminUser = User::factory()->create(['role' => UserRole::Admin]);
 
-    $testResponse = $this->actingAs($admin)->from('/app/admin/users')->get(
+    $testResponse = $this->actingAs($adminUser)->from('/app/admin/users')->get(
         '/app/admin/users?perPage=1000&page=0&sortBy=invalid&sortDirection=sideways&search='.str_repeat('x', 101)
     );
 
@@ -144,7 +144,7 @@ test('user listing query parameters are validated', function (): void {
     $testResponse->assertSessionHasErrors(['perPage', 'page', 'sortBy', 'sortDirection', 'search']);
 });
 test('user listing trims query input and applies default query values', function (): void {
-    $admin = User::factory()->create([
+    $adminUser = User::factory()->create([
         'role' => UserRole::Admin,
         'created_at' => now()->subHours(2),
     ]);
@@ -161,7 +161,7 @@ test('user listing trims query input and applies default query values', function
         'created_at' => now(),
     ]);
 
-    $this->actingAs($admin)
+    $this->actingAs($adminUser)
         ->get('/app/admin/users?search=%20%20Alice%20Trimmed%20%20')
         ->assertInertia(fn (Assert $assert): Assert => $assert
             ->where('pagination.current_page', 1)
@@ -171,7 +171,7 @@ test('user listing trims query input and applies default query values', function
         );
 });
 test('admin users can search users by name email and role', function (): void {
-    $admin = User::factory()->create(['role' => UserRole::Admin]);
+    $adminUser = User::factory()->create(['role' => UserRole::Admin]);
     User::factory()->create([
         'name' => 'Alice Search',
         'email' => 'alice@example.com',
@@ -183,49 +183,49 @@ test('admin users can search users by name email and role', function (): void {
         'role' => UserRole::Admin,
     ]);
 
-    $this->actingAs($admin)
+    $this->actingAs($adminUser)
         ->get('/app/admin/users?search=alice')
         ->assertInertia(fn (Assert $assert): Assert => $assert
             ->has('items', 1)
             ->where('items.0.email', 'alice@example.com')
         );
 
-    $this->actingAs($admin)
+    $this->actingAs($adminUser)
         ->get('/app/admin/users?search=bob@example.com')
         ->assertInertia(fn (Assert $assert): Assert => $assert
             ->has('items', 1)
             ->where('items.0.name', 'Bob Search')
         );
 
-    $testResponse = $this->actingAs($admin)->get('/app/admin/users?search=admin');
+    $testResponse = $this->actingAs($adminUser)->get('/app/admin/users?search=admin');
     $testResponse->assertOk();
     $testResponse->assertSee('Bob Search');
     $testResponse->assertDontSee('Alice Search');
 });
 test('admin users can sort users by allowed fields', function (): void {
-    $admin = User::factory()->create(['role' => UserRole::Admin]);
+    $adminUser = User::factory()->create(['role' => UserRole::Admin]);
     User::factory()->create(['name' => 'Alpha Sort', 'email' => 'alpha@example.com', 'role' => UserRole::User]);
     User::factory()->create(['name' => 'Zulu Sort', 'email' => 'zulu@example.com', 'role' => UserRole::Admin]);
 
-    $this->actingAs($admin)
+    $this->actingAs($adminUser)
         ->get('/app/admin/users?search=Sort&sortBy=name&sortDirection=asc')
         ->assertInertia(fn (Assert $assert): Assert => $assert
             ->where('items.0.name', 'Alpha Sort')
         );
 
-    $this->actingAs($admin)
+    $this->actingAs($adminUser)
         ->get('/app/admin/users?search=Sort&sortBy=email&sortDirection=desc')
         ->assertInertia(fn (Assert $assert): Assert => $assert
             ->where('items.0.email', 'zulu@example.com')
         );
 });
 test('shared location prop preserves the query string', function (): void {
-    $admin = User::factory()->create(['role' => UserRole::Admin]);
+    $adminUser = User::factory()->create(['role' => UserRole::Admin]);
 
     // Server-driven listing pages rehydrate their table state from this prop.
     // Without the query string the page would fall back to the default sort
     // while the rendered rows stayed sorted the way the request asked for.
-    $this->actingAs($admin)
+    $this->actingAs($adminUser)
         ->get('/app/admin/users?search=Sort&sortBy=name&sortDirection=asc&page=1')
         ->assertInertia(fn (Assert $assert): Assert => $assert
             ->where('location', function (string $location): bool {
